@@ -39,7 +39,7 @@
 2. **Favicon (`src/app/icon.svg`)**: Added in Task 1 (earlier than Task 10) to prevent `/favicon.ico` 404 console errors during the Task 1 Playwright MCP gate.
 3. **Skip link `tabIndex={0}`**: Added `tabIndex={0}` on the skip link in `src/app/layout.tsx` so `Tab` focuses it reliably in WebKit/Safari as well as Chromium and Firefox.
 4. **`prefetch={false}` on project links (temporary)**: Set `prefetch={false}` on `<Link href="/work/${project.slug}">` in `src/components/project-index.tsx` so Next.js does not emit 404 prefetch requests before Task 6 creates `/work/[slug]`. **Remove `prefetch={false}` in Task 6.**
-5. **Row highlight pseudo-element**: Placed `::before` on `.project-link` (instead of `tr.project-row`) because `::before` on a `display: table-row` element generates an anonymous first table cell and shifts columns right.
+5. **Row highlight & clickable hover fill**: Placed `::before` on `.project-link` (instead of `tr.project-row`) because `::before` on a `display: table-row` element generates an anonymous first table cell and shifts columns right. Per owner request, `.project-link::before` and `.interactive-fill::before` (on nav links, handle, theme toggle, and footer links) animate a soft left-to-right `--select` fill using only `transform: scaleX(...)` and `opacity` (disabled under `prefers-reduced-motion: reduce`).
 6. **`ThemeToggle` state**: Uses `useSyncExternalStore` to read `data-theme` and avoid `react-hooks/set-state-in-effect` lint errors in React 19.
 7. **First-load JS baseline**: Measured `171.79 kB` gzipped on `/` in Task 1 (under the `180 kB` budget, ~8.2 kB headroom). Keep client leaves minimal (`"use client"` only where required).
 

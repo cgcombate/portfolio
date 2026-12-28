@@ -20,7 +20,7 @@ export function StatusBar({ handle }: StatusBarProps) {
         <div className="flex items-center text-[0.9375rem] leading-[1.4]">
           <Link
             href="/"
-            className="touch-target text-fg no-underline hover:text-accent"
+            className="touch-target interactive-fill text-fg no-underline hover:text-accent"
           >
             ~/{handle}
           </Link>
@@ -34,7 +34,7 @@ export function StatusBar({ handle }: StatusBarProps) {
             <Link
               key={item.href}
               href={item.href}
-              className="touch-target text-[0.8125rem] text-muted no-underline hover:text-accent"
+              className="touch-target interactive-fill text-[0.8125rem] text-muted no-underline hover:text-accent"
             >
               {item.label}
             </Link>

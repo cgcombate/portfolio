@@ -47,7 +47,7 @@ export default function RootLayout({
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="touch-target no-underline hover:text-accent"
+                className="touch-target interactive-fill no-underline hover:text-accent"
               >
                 {link.label}
               </a>
