@@ -53,6 +53,15 @@ test.describe("intro and project table", () => {
     await page.getByRole("link", { name: first.title }).click();
     await expect(page).toHaveURL(`/work/${first.slug}`);
 
+    await page.getByRole("link", { name: first.title }).click();
+    await expect(page).toHaveURL(`/work/${first.slug}`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: portfolio.hero.name }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: first.title }),
+    ).toBeVisible();
+
     await page.getByRole("link", { name: first.title }).dblclick();
     await expect(page).toHaveURL(`/work/${first.slug}`);
     await expect(

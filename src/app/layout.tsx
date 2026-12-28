@@ -20,10 +20,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-  panel,
 }: Readonly<{
   children: React.ReactNode;
-  panel?: React.ReactNode;
 }>) {
   return (
     <html
@@ -40,10 +38,7 @@ export default function RootLayout({
           Skip to work
         </Link>
         <StatusBar handle={portfolio.hero.handle} />
-        <div className="layout-shell flex-1">
-          <div className="min-w-0">{children}</div>
-          {panel}
-        </div>
+        <div className="flex-1">{children}</div>
         <footer className="site-container pb-10 pt-16">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-rule pt-4 text-[0.75rem] text-muted">
             {portfolio.contact.links.map((link) => (
