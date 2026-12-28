@@ -37,7 +37,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
   }
 
   return (
-    <div className="split-container grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,816px)_minmax(0,1fr)] md:items-start">
+    <div className="split-container grid gap-10 md:grid-cols-2 md:items-start">
       <main id="main" className="hidden min-w-0 md:block">
         <Intro hero={portfolio.hero} />
         <ProjectIndex projects={portfolio.projects} activeSlug={project.slug} />

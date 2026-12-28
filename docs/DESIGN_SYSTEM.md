@@ -32,9 +32,9 @@ Text tokens pass 4.5:1 and `--control` passes 3:1 on both `--bg` and `--select`.
 - No double rules where two sections meet. No shadows. Square corners.
 
 ## Layout
-- Index (`/`): One left-aligned column, max 880px, 20px side padding (32px from 768px).
-- Split-pane routes (`/work/[slug]` and `/about`): Full-width container (max 1440px, 20px side padding, 32px from 768px) with persistent top status bar.
-  - `/work/[slug]` (from 768px): two-column split — left pane holds the project table (active row filled solid `#ffffff` with dark ink), right pane holds the case study (`problem`, `solution`, `impact`, `stack`, links). Below 768px, stacks with a back link to `/`.
+- Index (`/`): Full-width left-aligned column (`100%`, 20px side padding, 32px from 768px; prose capped at `62ch`).
+- Split-pane routes (`/work/[slug]` and `/about`): Full-width container (`100%`, 20px side padding, 32px from 768px) with persistent top status bar.
+  - `/work/[slug]` (from 768px): two-column 50/50 split — left pane holds the intro and project table (active row filled solid `#ffffff` with dark ink), right pane holds the case study (`problem`, `solution`, `impact`, `stack`, links). Below 768px, stacks with a `[close]` link to `/`.
   - `/about` (from 768px): left `Contents` sidebar (`Bio`, `Skills`, `Principles`, active item filled solid `#ffffff` with dark ink) and right content column.
 - From 768px, the status bar, project table, and footer share one column grid, so nav items and table columns start on the same left edges. Rows are compact on pointer devices (28px) and 44px on touch. Column headers use `--muted`.
 - External links (GitHub, LinkedIn) sit in a quiet footer.

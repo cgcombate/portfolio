@@ -97,15 +97,9 @@ button {
   top: 12px;
 }
 
-.site-container {
-  width: 100%;
-  max-width: 880px;
-  padding-inline: 20px;
-}
-
+.site-container,
 .split-container {
   width: 100%;
-  max-width: 1440px;
   padding-inline: 20px;
 }
 
