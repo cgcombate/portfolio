@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/case-study";
 import { EscapeToHome } from "@/components/escape-to-home";
@@ -44,17 +43,9 @@ export default async function WorkPage({ params }: WorkPageProps) {
       </main>
       <aside
         aria-label={project.title}
-        className="min-w-0 py-6 md:sticky md:top-6 md:border-l md:border-rule md:pl-8"
+        className="min-w-0 py-6 md:sticky md:top-14 md:border-l md:border-rule md:pl-8"
       >
         <EscapeToHome />
-        <div className="mb-4 flex items-center justify-between">
-          <Link
-            href="/"
-            className="touch-target interactive-fill text-[0.75rem] text-muted no-underline hover:text-accent"
-          >
-            [close]
-          </Link>
-        </div>
         <CaseStudy project={project} />
       </aside>
     </div>

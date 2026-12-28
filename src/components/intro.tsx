@@ -7,7 +7,7 @@ interface IntroProps {
 /** Intro section showing owner name, two-sentence summary, and availability status. */
 export function Intro({ hero }: IntroProps) {
   return (
-    <section aria-labelledby="intro-heading" className="py-8">
+    <section aria-labelledby="intro-heading" className="py-6">
       <h1
         id="intro-heading"
         className="m-0 max-w-[62ch] text-[0.9375rem] font-semibold leading-[1.65] text-fg"

@@ -7,7 +7,7 @@ interface ProjectIndexProps {
   activeSlug?: string;
 }
 
-/** Server-rendered directory table of projects with full-row links. */
+/** Server-rendered directory table aligned to the 7-column site proportions with full-row links. */
 export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
   return (
     <section id="work" aria-labelledby="work-heading" className="pt-2 pb-10">
@@ -15,19 +15,19 @@ export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
       <h2 id="work-heading" className="sr-only">
         Work
       </h2>
-      <table className="project-table w-full border-collapse text-left">
+      <table className="project-table w-full table-fixed border-collapse text-left">
         <thead className="sr-only sm:not-sr-only">
           <tr className="border-b border-rule text-[0.75rem] font-normal uppercase text-muted">
-            <th scope="col" className="w-[10%] py-2 pr-4 font-normal">
+            <th scope="col" className="w-[14.2857%] py-2 pr-4 font-normal">
               INDEX
             </th>
-            <th scope="col" className="w-[44%] py-2 pr-4 font-normal">
+            <th scope="col" className="w-[28.5714%] py-2 pr-4 font-normal">
               PROJECT
             </th>
-            <th scope="col" className="w-[36%] py-2 pr-4 font-normal">
+            <th scope="col" className="w-[42.8571%] py-2 pr-4 font-normal">
               STACK
             </th>
-            <th scope="col" className="w-[10%] py-2 text-right font-normal">
+            <th scope="col" className="w-[14.2857%] py-2 text-right font-normal">
               YEAR
             </th>
           </tr>

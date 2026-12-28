@@ -159,16 +159,16 @@ button {
   inset: 0;
   z-index: -1;
   background-color: #ffffff;
-  transform: scaleX(0);
-  transform-origin: left;
+  transform: scaleY(0);
+  transform-origin: bottom;
   pointer-events: none;
-  transition: transform 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .project-row:hover .project-link::before,
 .project-row:focus-within .project-link::before,
 .project-row[data-active="true"] .project-link::before {
-  transform: scaleX(1);
+  transform: scaleY(1);
 }
 
 html[data-theme="dark"] .project-row:hover td,

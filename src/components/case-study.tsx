@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Project } from "@/data/schema";
 
 interface CaseStudyProps {
@@ -9,14 +10,27 @@ export function CaseStudy({ project }: CaseStudyProps) {
   return (
     <article aria-labelledby="case-study-title" className="text-[0.8125rem] leading-[1.65]">
       <header className="border-b border-rule pb-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h1
             id="case-study-title"
             className="m-0 text-[0.9375rem] font-semibold text-fg"
           >
             {project.title}
           </h1>
-          <span className="text-[0.75rem] text-muted">{project.year}</span>
+          <div className="flex items-baseline gap-4">
+            <span className="text-[0.75rem] text-muted">{project.year}</span>
+            <Link
+              href="/"
+              className="touch-target slot-link text-[0.75rem] text-muted no-underline"
+            >
+              <span className="slot-text">
+                <span className="slot-primary">[close]</span>
+                <span className="slot-clone" aria-hidden="true">
+                  [close]
+                </span>
+              </span>
+            </Link>
+          </div>
         </div>
       </header>
 
