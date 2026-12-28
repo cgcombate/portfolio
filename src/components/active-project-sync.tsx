@@ -1,0 +1,37 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+
+/** Syncs data-active and aria-current="page" on project rows during intercepted navigation. */
+export function ActiveProjectSync() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const match = pathname.match(/^\/work\/([^/]+)$/);
+    const activeSlug = match?.[1] ?? null;
+
+    const rows = document.querySelectorAll<HTMLTableRowElement>(
+      "tr.project-row[data-slug]",
+    );
+    for (const row of rows) {
+      const slug = row.getAttribute("data-slug");
+      const isActive = activeSlug !== null && slug === activeSlug;
+      if (isActive) {
+        row.setAttribute("data-active", "true");
+      } else {
+        row.removeAttribute("data-active");
+      }
+      const link = row.querySelector<HTMLAnchorElement>("a.project-link");
+      if (link) {
+        if (isActive) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    }
+  }, [pathname]);
+
+  return null;
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Project } from "@/data/schema";
+import { ActiveProjectSync } from "./active-project-sync";
 
 interface ProjectIndexProps {
   projects: Project[];
@@ -10,6 +11,7 @@ interface ProjectIndexProps {
 export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
   return (
     <section id="work" aria-labelledby="work-heading" className="pt-2 pb-10">
+      <ActiveProjectSync />
       <h2 id="work-heading" className="sr-only">
         Work
       </h2>
@@ -37,6 +39,7 @@ export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
             return (
               <tr
                 key={project.slug}
+                data-slug={project.slug}
                 data-active={isActive ? "true" : undefined}
                 className="project-row relative grid grid-cols-[1fr_auto] border-b border-rule text-[0.8125rem] leading-[1.4] sm:table-row"
               >

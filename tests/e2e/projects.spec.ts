@@ -62,6 +62,9 @@ test.describe("intro and project table", () => {
     await expect(
       page.getByRole("link", { name: first.title }),
     ).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.getByRole("heading", { level: 1, name: portfolio.hero.name }),
+    ).toBeVisible();
 
     if (first.repoUrl) {
       await expect(page.getByRole("link", { name: "repo" })).toHaveAttribute(

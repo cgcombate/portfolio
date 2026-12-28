@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/case-study";
 import { EscapeToHome } from "@/components/escape-to-home";
+import { Intro } from "@/components/intro";
 import { ProjectIndex } from "@/components/project-index";
+import { Skills } from "@/components/skills";
 import { portfolio } from "@/data/portfolio";
 
 interface WorkPageProps {
@@ -36,27 +38,30 @@ export default async function WorkPage({ params }: WorkPageProps) {
   }
 
   return (
-    <main id="main" className="split-container py-6">
-      <EscapeToHome />
-      <div className="mb-4 flex items-center justify-between">
-        <Link
-          href="/"
-          className="touch-target interactive-fill text-[0.75rem] text-muted no-underline hover:text-accent"
-        >
-          [back to index]
-        </Link>
-      </div>
-      <div className="grid gap-10 md:grid-cols-[minmax(320px,1fr)_minmax(360px,1.1fr)] md:items-start">
-        <div className="hidden md:block">
-          <ProjectIndex
-            projects={portfolio.projects}
-            activeSlug={project.slug}
-          />
+    <div className="split-container grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,816px)_minmax(0,1fr)] md:items-start">
+      <main id="main" className="hidden min-w-0 md:block">
+        <Intro hero={portfolio.hero} />
+        <ProjectIndex projects={portfolio.projects} activeSlug={project.slug} />
+        <Skills
+          technicalSkills={portfolio.technicalSkills}
+          softSkills={portfolio.softSkills}
+        />
+      </main>
+      <aside
+        aria-label={project.title}
+        className="min-w-0 py-6 md:sticky md:top-6 md:border-l md:border-rule md:pl-8"
+      >
+        <EscapeToHome />
+        <div className="mb-4 flex items-center justify-between">
+          <Link
+            href="/"
+            className="touch-target interactive-fill text-[0.75rem] text-muted no-underline hover:text-accent"
+          >
+            [close]
+          </Link>
         </div>
-        <div className="border-t border-rule pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-8">
-          <CaseStudy project={project} />
-        </div>
-      </div>
-    </main>
+        <CaseStudy project={project} />
+      </aside>
+    </div>
   );
 }
