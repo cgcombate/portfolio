@@ -3,10 +3,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { portfolio } from "../../src/data/portfolio";
 
 test.describe("skills and dedicated /about page", () => {
-  test("renders proficiency bars with aria-hidden blocks and level words", async ({
+  test("renders proficiency bars with aria-hidden blocks and level words on /about", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/about");
 
     const skillsSection = page.locator("#skills");
     await expect(skillsSection).toBeVisible();

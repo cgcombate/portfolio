@@ -5,7 +5,6 @@ import { CaseStudy } from "@/components/case-study";
 import { EscapeToHome } from "@/components/escape-to-home";
 import { Intro } from "@/components/intro";
 import { ProjectIndex } from "@/components/project-index";
-import { Skills } from "@/components/skills";
 import { portfolio } from "@/data/portfolio";
 
 interface WorkPageProps {
@@ -42,10 +41,6 @@ export default async function WorkPage({ params }: WorkPageProps) {
       <main id="main" className="hidden min-w-0 md:block">
         <Intro hero={portfolio.hero} />
         <ProjectIndex projects={portfolio.projects} activeSlug={project.slug} />
-        <Skills
-          technicalSkills={portfolio.technicalSkills}
-          softSkills={portfolio.softSkills}
-        />
       </main>
       <aside
         aria-label={project.title}

@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-/** Syncs data-active and aria-current="page" on project rows during intercepted navigation. */
+/**
+ * Syncs data-active and aria-current="page" on project rows during intercepted
+ * navigation, and prevents redundant navigation when double-clicking the active row.
+ */
 export function ActiveProjectSync() {
   const pathname = usePathname();
 
@@ -32,6 +35,32 @@ export function ActiveProjectSync() {
       }
     }
   }, [pathname]);
+
+  useEffect(() => {
+    function handleClick(event: MouseEvent) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest<HTMLAnchorElement>("a.project-link");
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (href && href === window.location.pathname) {
+        event.preventDefault();
+      }
+    }
+
+    document.addEventListener("click", handleClick);
+    return () => document.removeEventListener("click", handleClick);
+  }, []);
 
   return null;
 }

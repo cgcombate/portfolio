@@ -7,7 +7,7 @@ interface StatusBarProps {
 
 const NAV_ITEMS = [
   { label: "work", href: "/#work" },
-  { label: "skills", href: "/#skills" },
+  { label: "skills", href: "/about#skills" },
   { label: "about", href: "/about" },
   { label: "contact", href: "/#contact" },
 ] as const;
