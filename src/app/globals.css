@@ -103,8 +103,15 @@ button {
   padding-inline: 20px;
 }
 
+.split-container {
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 20px;
+}
+
 @media (min-width: 768px) {
-  .site-container {
+  .site-container,
+  .split-container {
     padding-inline: 32px;
   }
 }
@@ -165,21 +172,26 @@ button {
 }
 
 .project-row:hover .project-link::before,
-.project-row:focus-within .project-link::before {
+.project-row:focus-within .project-link::before,
+.project-row[data-active="true"] .project-link::before {
   transform: scaleX(1);
 }
 
 html[data-theme="dark"] .project-row:hover td,
 html[data-theme="dark"] .project-row:focus-within td,
+html[data-theme="dark"] .project-row[data-active="true"] td,
 html[data-theme="dark"] .project-row:hover .project-link,
-html[data-theme="dark"] .project-row:focus-within .project-link {
+html[data-theme="dark"] .project-row:focus-within .project-link,
+html[data-theme="dark"] .project-row[data-active="true"] .project-link {
   color: #0d0e10;
 }
 
 html[data-theme="light"] .project-row:hover td,
 html[data-theme="light"] .project-row:focus-within td,
+html[data-theme="light"] .project-row[data-active="true"] td,
 html[data-theme="light"] .project-row:hover .project-link,
-html[data-theme="light"] .project-row:focus-within .project-link {
+html[data-theme="light"] .project-row:focus-within .project-link,
+html[data-theme="light"] .project-row[data-active="true"] .project-link {
   color: #1d1b16;
 }
 

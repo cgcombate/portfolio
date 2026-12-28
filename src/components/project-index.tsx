@@ -3,10 +3,11 @@ import type { Project } from "@/data/schema";
 
 interface ProjectIndexProps {
   projects: Project[];
+  activeSlug?: string;
 }
 
 /** Server-rendered directory table of projects with full-row links. */
-export function ProjectIndex({ projects }: ProjectIndexProps) {
+export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
   return (
     <section id="work" aria-labelledby="work-heading" className="pt-2 pb-10">
       <h2 id="work-heading" className="sr-only">
@@ -32,9 +33,11 @@ export function ProjectIndex({ projects }: ProjectIndexProps) {
         <tbody>
           {projects.map((project, index) => {
             const indexLabel = String(index + 1).padStart(2, "0");
+            const isActive = project.slug === activeSlug;
             return (
               <tr
                 key={project.slug}
+                data-active={isActive ? "true" : undefined}
                 className="project-row relative grid grid-cols-[1fr_auto] border-b border-rule text-[0.8125rem] leading-[1.4] sm:table-row"
               >
                 <td className="hidden py-2 pr-4 text-muted sm:table-cell">
@@ -43,7 +46,7 @@ export function ProjectIndex({ projects }: ProjectIndexProps) {
                 <td className="col-span-2 pt-2.5 pr-0 pb-0.5 sm:col-span-1 sm:table-cell sm:py-2 sm:pr-4">
                   <Link
                     href={`/work/${project.slug}`}
-                    prefetch={false}
+                    aria-current={isActive ? "page" : undefined}
                     className="project-link text-fg no-underline hover:text-accent focus-visible:text-accent"
                   >
                     {project.title}
