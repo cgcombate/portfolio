@@ -45,7 +45,7 @@
 
 ## Failing or skipped checks, known bugs
 - **Failing checks**: None. `npm run verify` (33 Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + check:content + build) passed after Task 4.
-- **Expected warnings**: `npm run check:content` warns on 29 `TODO(owner)` placeholders in `src/data/portfolio.ts` locally (and exits `1` when `VERCEL_ENV=production`).
+- **Expected warnings**: `npm run check:content` warns on 14 `TODO(owner)` placeholders in `src/data/portfolio.ts` locally (remaining fields: `about`, `availability.note`, `technicalSkills`, `softSkills`, project years, and locked Shopify e-commerce details) and exits `1` when `VERCEL_ENV=production`.
 - **Expected incomplete behavior**: Clicking a project row navigates to `/work/<slug>`, which returns 404 until Task 6 implements the case study route and intercepting drawer.
 - **Pending MCP gate items**: Keyboard movement (`↑↓`/`j`/`k`/`Home`/`End`/`Enter`), form input `j` isolation, drawer open/close/reduced-motion, and contact abuse tests are marked `n/a` in `docs/qa/task-1.md` through `docs/qa/task-4.md` until Tasks 5–9.
 
