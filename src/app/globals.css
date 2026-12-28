@@ -157,20 +157,30 @@ button {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: var(--select);
+  background-color: #ffffff;
   transform: scaleX(0);
   transform-origin: left;
-  opacity: 0;
   pointer-events: none;
-  transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 140ms ease;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .project-row:hover .project-link::before,
 .project-row:focus-within .project-link::before {
   transform: scaleX(1);
-  opacity: 1;
+}
+
+html[data-theme="dark"] .project-row:hover td,
+html[data-theme="dark"] .project-row:focus-within td,
+html[data-theme="dark"] .project-row:hover .project-link,
+html[data-theme="dark"] .project-row:focus-within .project-link {
+  color: #0d0e10;
+}
+
+html[data-theme="light"] .project-row:hover td,
+html[data-theme="light"] .project-row:focus-within td,
+html[data-theme="light"] .project-row:hover .project-link,
+html[data-theme="light"] .project-row:focus-within .project-link {
+  color: #1d1b16;
 }
 
 .interactive-fill {
@@ -183,20 +193,26 @@ button {
   position: absolute;
   inset: 2px -4px;
   z-index: -1;
-  background-color: var(--select);
+  background-color: #ffffff;
   transform: scaleX(0);
   transform-origin: left;
-  opacity: 0;
   pointer-events: none;
-  transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 120ms ease;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .interactive-fill:hover::before,
 .interactive-fill:focus-visible::before {
   transform: scaleX(1);
-  opacity: 1;
+}
+
+html[data-theme="dark"] .interactive-fill:hover,
+html[data-theme="dark"] .interactive-fill:focus-visible {
+  color: #0d0e10;
+}
+
+html[data-theme="light"] .interactive-fill:hover,
+html[data-theme="light"] .interactive-fill:focus-visible {
+  color: #1d1b16;
 }
 
 .project-link::after {
