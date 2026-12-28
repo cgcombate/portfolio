@@ -2,58 +2,43 @@
 
 ## Tasks status
 - **Done**:
-  - Task 1 (`8af6892`): Scaffold, pinned versions, strict TypeScript config, ESLint (`jsx-a11y`), Playwright config, `scripts/check-content.ts`, empty page, first-load JS baseline, QA evidence (`docs/qa/task-1.md`).
-  - Task 2 (`8346fae`): Zod v4 content schemas (`src/data/schema.ts`), `TODO(owner)` placeholders (`src/data/portfolio.ts`), unit tests (`tests/unit/schemas.spec.ts`), QA evidence (`docs/qa/task-2.md`).
-  - Task 3 (`a3fb847`): Charcoal + paper CSS tokens (`src/app/globals.css`), `JetBrains_Mono` via `next/font/google`, pre-paint theme script (`src/lib/theme-script.ts`), `StatusBar`, `ThemeToggle`, skip link, quiet footer, navigation + axe tests, QA evidence (`docs/qa/task-3.md`).
-  - Task 4 (`3b6d333`): `Intro` (`src/components/intro.tsx`), server-rendered `ProjectIndex` table (`src/components/project-index.tsx`) with responsive `<640px` stacking and full-row links, no-JS and 320px/375px/768px/1440px tests (`tests/e2e/projects.spec.ts`), QA evidence (`docs/qa/task-4.md`).
-  - Task 6 (`9fa0b83`): Case study split-pane route `/work/[slug]` (`src/app/work/[slug]/page.tsx`, `src/components/case-study.tsx`, `src/components/escape-to-home.tsx`, `src/app/not-found.tsx`), active row highlight in solid `#ffffff`, QA evidence (`docs/qa/task-6.md`).
-  - Task 7: `ProficiencyBar` (`src/components/proficiency-bar.tsx`), `Skills` (`src/components/skills.tsx`), and dedicated `/about` page with `Contents` sidebar (`src/app/about/page.tsx`, `src/components/about-contents.tsx`), updated `StatusBar` `about` link to `/about`, tests in `tests/e2e/about.spec.ts`, QA evidence (`docs/qa/task-7.md`).
+  - Task 1 (`8af6892`): Scaffold, pinned versions, strict TypeScript config, ESLint (`jsx-a11y`), Playwright config, `scripts/check-content.ts`, empty page, first-load JS baseline (`171.79 kB` gzipped), QA evidence (`docs/qa/task-1.md`).
+  - Task 2 (`8346fae`, `217ec14`): Zod v4 content schemas (`src/data/schema.ts`), owner intro/links/projects (`CyberGuard SME`, `WastePal`, `Shopify e-commerce (locked)`) + remaining `TODO(owner)` placeholders (`src/data/portfolio.ts`), unit tests (`tests/unit/schemas.spec.ts`), QA evidence (`docs/qa/task-2.md`).
+  - Task 3 (`a3fb847`, `df090f8`): Charcoal + paper CSS tokens (`src/app/globals.css`), `JetBrains_Mono` via `next/font/google`, pre-paint theme script (`src/lib/theme-script.ts`), sticky 7-column `StatusBar`, `ThemeToggle`, skip link, 7-column footer, navigation + axe tests, QA evidence (`docs/qa/task-3.md`).
+  - Task 4 (`3b6d333`, `a99bc26`): `Intro` (`src/components/intro.tsx`), server-rendered `ProjectIndex` table (`src/components/project-index.tsx`) aligned to 7-column proportions (`1/7`, `2/7`, `3/7`, `1/7`), responsive `<640px` stacking, full-row links, no-JS and 320px–1920px tests (`tests/e2e/projects.spec.ts`), QA evidence (`docs/qa/task-4.md`).
+  - Task 6 (`9fa0b83`, `9d2ee75`, `a99bc26`): Case study split-pane route `/work/[slug]` (`src/app/work/[slug]/page.tsx`, `src/components/case-study.tsx`, `src/components/escape-to-home.tsx`, `src/components/active-project-sync.tsx`, `src/app/not-found.tsx`), active row solid `#ffffff`, `[close]` inline with year, repeat-click guard.
+  - Task 7 (`61ff67f`, `5dfe545`, `2297241`): `ProficiencyBar` (`src/components/proficiency-bar.tsx`), `Skills` (`src/components/skills.tsx`) on `/about`, dedicated `/about` page with `Contents` sidebar (`src/app/about/page.tsx`, `src/components/about-contents.tsx`), `StatusBar` `skills` -> `/about#skills` and `about` -> `/about`, tests in `tests/e2e/about.spec.ts`, QA evidence (`docs/qa/task-7.md`).
 - **Open**:
-  - Task 5 (keyboard movement: `src/components/project-keys.tsx`, roving tabindex, `↑↓`/`j`/`k`/`Home`/`End` and keyboard hint).
-  - Tasks 8–10 (`docs/TASKS.md`: Contact API, Contact form + copy email, Headers/audits/budgets/manual pass).
+  - **Task 5**: Keyboard movement (`src/components/project-keys.tsx`, roving tabindex, `↑↓`/`j`/`k`/`Home`/`End` and keyboard hint).
+  - **Task 8**: Contact API (`POST /api/contact`, Upstash rate limit, Resend mail, `src/lib/contact-schema.ts`, `src/lib/env.ts`, `tests/security/api.spec.ts`).
+  - **Task 9**: Contact form + `[copy email]` (`src/components/contact-form.tsx`, `src/components/copy-email.tsx`, `tests/e2e/contact.spec.ts`).
+  - **Task 10**: Security headers (`next.config.ts`), `src/app/sitemap.ts`, `src/app/error.tsx`, `npm audit --omit=dev`, secret scan, Lighthouse/budgets/manual release checklist, and replacing remaining `TODO(owner)` placeholders.
 
 ## Commands and pinned versions
 - **Runtime**: Node `v24.11.0` (`.nvmrc` pins `24`), npm `11.6.1`.
 - **Install**: `npm ci` (or `npm install`)
 - **Dev server**: `npm run dev`
 - **Production build & start**: `npm run build` then `npm run start`
-- **Full verification gate**: `npm run verify` (`lint`, `typecheck`, `check:content`, `build`, `test:e2e`)
-- **Pinned `dependencies`** (`package.json`):
-  - `motion`: `15.0.3`
-  - `next`: `16.5.3`
-  - `react`: `19.3.1`
-  - `react-dom`: `19.3.1`
-  - `zod`: `4.6.7`
-- **Pinned `devDependencies`** (`package.json`):
-  - `@axe-core/playwright`: `4.14.1`
-  - `@playwright/test`: `1.66.1`
-  - `@tailwindcss/postcss`: `4.3.5`
-  - `@types/node`: `24.19.5`
-  - `@types/react`: `19.3.4`
-  - `@types/react-dom`: `19.3.0`
-  - `eslint`: `9.39.5`
-  - `eslint-config-next`: `16.5.3`
-  - `tailwindcss`: `4.3.5`
-  - `typescript`: `6.0.3`
+- **Full verification gate**: `npm run verify` (`lint`, `typecheck`, `check:content`, `build`, `test:e2e`; Playwright runs on `127.0.0.1:3100` with `reuseExistingServer: false`)
+- **Pinned `dependencies`** (`package.json`): `motion@15.0.3`, `next@16.5.3`, `react@19.3.1`, `react-dom@19.3.1`, `zod@4.6.7`.
 - **Not yet installed**: `@upstash/ratelimit`, `@upstash/redis`, `resend` (reserved for Task 8).
 
 ## Decisions and spec departures
-1. **Git initialization**: The workspace had no `.git` directory; initialized a local git repository on `master` so each task could be committed with conventional messages.
-2. **Favicon (`src/app/icon.svg`)**: Added in Task 1 (earlier than Task 10) to prevent `/favicon.ico` 404 console errors during the Task 1 Playwright MCP gate.
-3. **Skip link `tabIndex={0}`**: Added `tabIndex={0}` on the skip link in `src/app/layout.tsx` so `Tab` focuses it reliably in WebKit/Safari as well as Chromium and Firefox.
-4. **`prefetch={false}` on project links (temporary)**: Set `prefetch={false}` on `<Link href="/work/${project.slug}">` in `src/components/project-index.tsx` so Next.js does not emit 404 prefetch requests before Task 6 creates `/work/[slug]`. **Remove `prefetch={false}` in Task 6.**
-5. **Row highlight & clickable hover fill**: Placed `::before` on `.project-link` (instead of `tr.project-row`) because `::before` on a `display: table-row` element generates an anonymous first table cell and shifts columns right. Per owner request, `.project-link::before` (`380ms`) and `.interactive-fill::before` (`320ms`, on nav links, handle, theme toggle, and footer links) animate a solid `#ffffff` left-to-right fill using `transform: scaleX(...)` with dark ink text on hover/focus (disabled under `prefers-reduced-motion: reduce`).
-6. **Typography scale**: Adjusted to smaller sizes (`13px` body/table/intro, `15px` h1, `12px` nav/headers/footer) per owner preference, matching updated `docs/DESIGN_SYSTEM.md`.
-7. **Layout & route contract updated for Tasks 6–7**: Per owner direction, updated `docs/DESIGN_SYSTEM.md`, `docs/INTERACTION.md`, `docs/STRUCTURE.md`, and `docs/TASKS.md` from the `<dialog>` slide-over drawer + single-page `#about` to:
-   - Task 6: persistent `StatusBar` header + desktop split-pane `/work/[slug]` (project table on left with active row solid `#ffffff`, case study on right).
-   - Task 7: dedicated `/about` page with persistent `StatusBar` and left `Contents` sidebar (`Bio`, `Skills`, `Principles`). Update `about` nav link in `src/components/status-bar.tsx` from `/#about` to `/about` during Task 7.
-8. **First-load JS baseline**: Measured `171.79 kB` gzipped on `/` in Task 1 (under the `180 kB` budget, ~8.2 kB headroom). Keep client leaves minimal (`"use client"` only where required).
+1. **Git & favicon**: Initialized local git on `master`; added `src/app/icon.svg` in Task 1 to avoid `/favicon.ico` 404 console errors.
+2. **Skip link `tabIndex={0}`**: Added on `Skip to work` in `src/app/layout.tsx` for WebKit focus compatibility.
+3. **Full-width 7-column grid & vertical animations**:
+   - Expanded `.site-container` and `.split-container` to `100%` width (`20px` side padding, `32px` from `768px`) with `62ch` prose cap.
+   - Sticky `StatusBar` and `footer` use a 7-column CSS grid (`md:grid-cols-7 md:gap-5`); `ProjectIndex` uses `table-fixed` 7-column proportions (`1/7`, `2/7`, `3/7`, `1/7`).
+   - Nav/footer links use `.slot-link` vertical slot-roll (`280ms`); project rows use `.project-link::before` bottom-up solid `#ffffff` `scaleY(0 -> 1)` wipe (`280ms`) with dark ink text (all disabled under `prefers-reduced-motion: reduce`).
+4. **Split-pane `/work/[slug]` & dedicated `/about` (replacing `<dialog>` drawer & single-page `#about`)**:
+   - Per owner direction, `/work/[slug]` renders a 50/50 split (`md:grid-cols-2`) directly (without `@panel` intercepting routes, which caused blank main on repeat clicks) and `/about` holds `Bio`, `Skills`, and `Principles` with a `Contents` sidebar.
+5. **Typography scale**: `13px` body/table/intro, `15px` `h1`, `12px` nav/headers/footer (`docs/DESIGN_SYSTEM.md`).
 
 ## Failing or skipped checks, known bugs
-- **Failing checks**: None. `npm run verify` (33 Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + check:content + build) passed after Task 4.
-- **Expected warnings**: `npm run check:content` warns on 14 `TODO(owner)` placeholders in `src/data/portfolio.ts` locally (remaining fields: `about`, `availability.note`, `technicalSkills`, `softSkills`, project years, and locked Shopify e-commerce details) and exits `1` when `VERCEL_ENV=production`.
-- **Expected incomplete behavior**: Clicking a project row navigates to `/work/<slug>`, which returns 404 until Task 6 implements the case study route and intercepting drawer.
-- **Pending MCP gate items**: Keyboard movement (`↑↓`/`j`/`k`/`Home`/`End`/`Enter`), form input `j` isolation, drawer open/close/reduced-motion, and contact abuse tests are marked `n/a` in `docs/qa/task-1.md` through `docs/qa/task-4.md` until Tasks 5–9.
+- **Failing checks**: None (`npm run verify` passes: **42 passed** Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + build).
+- **Expected warnings**: `npm run check:content` warns on 14 `TODO(owner)` placeholders in `src/data/portfolio.ts` (`about`, `availability.note`, `technicalSkills`, `softSkills`, project years, locked Shopify e-commerce details) and exits `1` when `VERCEL_ENV=production`.
+- **Pending items**: Contact section (`/#contact`) has no target section yet until Task 9; Task 5 keyboard movement and Tasks 8–10 security/audit checks are still open.
 
 ## Next step
-Start **Task 5: Keyboard movement** (`docs/TASKS.md`) or **Task 8: Contact API**, then complete Tasks 9–10.
+1. Complete **Task 5** (`src/components/project-keys.tsx`, roving tabindex, `↑↓`/`j`/`k`/`Home`/`End`, visible keyboard hint, `tests/e2e/projects.spec.ts` keyboard tests, `docs/qa/task-5.md`).
+2. Complete **Tasks 8–10** (`POST /api/contact`, contact form + copy email, security headers, sitemap, error boundary, audits, and owner `TODO(owner)` content fill).
