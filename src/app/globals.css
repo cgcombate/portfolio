@@ -143,3 +143,45 @@ button {
     animation: none;
   }
 }
+
+.project-table {
+  isolation: isolate;
+}
+
+.project-row {
+  position: relative;
+}
+
+.project-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--select);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 80ms ease;
+}
+
+.project-row:hover .project-link::before,
+.project-row:focus-within .project-link::before {
+  opacity: 1;
+}
+
+.project-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+@media (pointer: coarse) {
+  .project-row > td {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-link::before {
+    transition: none;
+  }
+}
