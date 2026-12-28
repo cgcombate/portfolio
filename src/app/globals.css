@@ -62,7 +62,7 @@ body {
   background-color: var(--bg);
   color: var(--fg);
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   line-height: 1.65;
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0;
@@ -161,7 +161,7 @@ button {
   transform: scaleX(0);
   transform-origin: left;
   pointer-events: none;
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1000ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .project-row:hover .project-link::before,

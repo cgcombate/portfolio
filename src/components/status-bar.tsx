@@ -17,7 +17,7 @@ export function StatusBar({ handle }: StatusBarProps) {
   return (
     <header className="site-container pt-4">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule pb-3">
-        <div className="flex items-center text-[0.9375rem] leading-[1.4]">
+        <div className="flex items-center text-[0.8125rem] leading-[1.4]">
           <Link
             href="/"
             className="touch-target interactive-fill text-fg no-underline hover:text-accent"
@@ -34,7 +34,7 @@ export function StatusBar({ handle }: StatusBarProps) {
             <Link
               key={item.href}
               href={item.href}
-              className="touch-target interactive-fill text-[0.8125rem] text-muted no-underline hover:text-accent"
+              className="touch-target interactive-fill text-[0.75rem] text-muted no-underline hover:text-accent"
             >
               {item.label}
             </Link>

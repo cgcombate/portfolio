@@ -10,8 +10,8 @@ Start only after the owner approves the docs. Every task must pass the gate in
 | 3 | Tokens, fonts, layout, status bar, theme | no theme flash; both themes pass axe |
 | 4 | Intro and project table | works without JavaScript and at 320px |
 | 5 | Keyboard movement | keyboard tests pass |
-| 6 | Case study routes and drawer | drawer tests pass; reduced motion instant |
-| 7 | Skills and about | bars read as words to screen readers |
+| 6 | Case study split-pane route (`/work/[slug]`) | split-pane, active row, and 404 tests pass |
+| 7 | Skills and dedicated `/about` page with `Contents` sidebar | bars read as words to screen readers; `/about` tests pass |
 | 8 | Contact API | abuse tests pass |
 | 9 | Contact form and copy command | all form states tested |
 | 10 | Headers, audits, budgets, manual pass | release checklist clean; owner approves deploy |

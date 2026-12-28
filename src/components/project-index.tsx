@@ -14,7 +14,7 @@ export function ProjectIndex({ projects }: ProjectIndexProps) {
       </h2>
       <table className="project-table w-full border-collapse text-left">
         <thead className="sr-only sm:not-sr-only">
-          <tr className="border-b border-rule text-[0.8125rem] font-normal uppercase text-muted">
+          <tr className="border-b border-rule text-[0.75rem] font-normal uppercase text-muted">
             <th scope="col" className="w-[10%] py-2 pr-4 font-normal">
               INDEX
             </th>
@@ -35,7 +35,7 @@ export function ProjectIndex({ projects }: ProjectIndexProps) {
             return (
               <tr
                 key={project.slug}
-                className="project-row relative grid grid-cols-[1fr_auto] border-b border-rule text-[0.9375rem] leading-[1.4] sm:table-row"
+                className="project-row relative grid grid-cols-[1fr_auto] border-b border-rule text-[0.8125rem] leading-[1.4] sm:table-row"
               >
                 <td className="hidden py-2 pr-4 text-muted sm:table-cell">
                   {indexLabel}
@@ -49,10 +49,10 @@ export function ProjectIndex({ projects }: ProjectIndexProps) {
                     {project.title}
                   </Link>
                 </td>
-                <td className="pt-0.5 pr-4 pb-2.5 text-[0.8125rem] text-muted sm:table-cell sm:py-2 sm:text-[0.9375rem]">
+                <td className="pt-0.5 pr-4 pb-2.5 text-[0.75rem] text-muted sm:table-cell sm:py-2 sm:text-[0.8125rem]">
                   {project.stack.join(", ")}
                 </td>
-                <td className="pt-0.5 pb-2.5 text-right text-[0.8125rem] text-muted sm:table-cell sm:py-2 sm:text-[0.9375rem]">
+                <td className="pt-0.5 pb-2.5 text-right text-[0.75rem] text-muted sm:table-cell sm:py-2 sm:text-[0.8125rem]">
                   {project.year}
                 </td>
               </tr>

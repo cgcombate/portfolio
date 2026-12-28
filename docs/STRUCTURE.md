@@ -40,10 +40,8 @@
 │   │   ├── error.tsx                 Recoverable error screen
 │   │   ├── sitemap.ts                Sitemap including project pages
 │   │   ├── icon.svg                  Favicon
-│   │   ├── @drawer/default.tsx       Empty drawer slot
-│   │   ├── @drawer/[...catchAll]/page.tsx  Clears the drawer on other routes
-│   │   ├── @drawer/(.)work/[slug]/page.tsx  Case study as a slide-over
-│   │   ├── work/[slug]/page.tsx      Case study as a full page (direct visit)
+│   │   ├── about/page.tsx            Dedicated about page with Contents sidebar
+│   │   ├── work/[slug]/page.tsx      Case study split-pane (table + details)
 │   │   └── api/contact/route.ts      Validated, rate-limited message endpoint
 │   ├── components/
 │   │   ├── status-bar.tsx            Name, cursor, nav, theme toggle

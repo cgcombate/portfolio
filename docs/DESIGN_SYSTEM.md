@@ -23,7 +23,7 @@ Text tokens pass 4.5:1 and `--control` passes 3:1 on both `--bg` and `--select`.
 - JetBrains Mono everywhere, self-hosted through `next/font`, weights 400 and 600.
   IBM Plex Mono is the only approved substitute; do not load both.
 - Ligatures off. Tabular numerals.
-- Sizes 13, 15, 18, 24 px in rem. Inputs 16 px to stop iOS zoom.
+- Sizes 12, 13, 15, 18 px in rem (default body/table/nav 13 px, headings 15 px). Inputs 16 px to stop iOS zoom.
 - Line height 1.65 for prose, 1.4 for rows. Prose max 62ch.
 - Sentence case. No all-caps eyebrow labels. Table headers may be uppercase.
 
@@ -32,11 +32,12 @@ Text tokens pass 4.5:1 and `--control` passes 3:1 on both `--bg` and `--select`.
 - No double rules where two sections meet. No shadows. Square corners.
 
 ## Layout
-One left-aligned column, max 880px, 20px side padding (32px from 768px).
-From 768px, the status bar, project table, skills, and footer share one column grid, so
-nav items and table columns start on the same left edges. Rows are compact on pointer
-devices (28px) and 44px on touch. Column headers use `--muted`.
-External links (GitHub, LinkedIn) sit in a quiet footer.
+- Index (`/`): One left-aligned column, max 880px, 20px side padding (32px from 768px).
+- Split-pane routes (`/work/[slug]` and `/about`): Full-width container (max 1440px, 20px side padding, 32px from 768px) with persistent top status bar.
+  - `/work/[slug]` (from 768px): two-column split — left pane holds the project table (active row filled solid `#ffffff` with dark ink), right pane holds the case study (`problem`, `solution`, `impact`, `stack`, links). Below 768px, stacks with a back link to `/`.
+  - `/about` (from 768px): left `Contents` sidebar (`Bio`, `Skills`, `Principles`, active item filled solid `#ffffff` with dark ink) and right content column.
+- From 768px, the status bar, project table, and footer share one column grid, so nav items and table columns start on the same left edges. Rows are compact on pointer devices (28px) and 44px on touch. Column headers use `--muted`.
+- External links (GitHub, LinkedIn) sit in a quiet footer.
 
 Spacing scale: 4, 8, 12, 16, 24, 40, 64, 96.
 

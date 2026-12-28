@@ -21,20 +21,16 @@
 - Hover and keyboard focus use the same highlight. Focus also shows a 2px accent outline.
 - Modified click (new tab) keeps native behavior.
 
-## Drawer
-- Route-driven through the intercepting route, so URL, Back button, and sharing work.
-- Native `<dialog>` with `showModal()`, labelled by the project title.
-- Width `min(560px, 100vw)`, slides from the right, scrolls on its own.
-- Close by `Esc`, close button, scrim click, or Back. All run the exit animation,
-  then remove the route (`router.back()`).
-- Focus moves to the title on open and returns to the originating row on close.
-- Page behind is inert and does not scroll or shift.
-- Content order: problem, solution, impact, stack, live link, repo link. Omit missing links.
-- Direct visit or refresh shows the full page with a link back to the index.
+## Case study split-pane (`/work/[slug]`)
+- Route-driven (`/work/[slug]`) with persistent `StatusBar` header, so URL, Back button, and sharing work.
+- On desktop (`>= 768px`): left pane renders the project table with the active row highlighted in solid `#ffffff` (dark ink text); right pane renders the case study (`problem`, `solution`, `impact`, `stack`, `liveUrl`, `repoUrl`, omitting missing links).
+- On mobile (`< 768px`): shows a back link to `/` and the case study body.
+- `Esc` or clicking the back link returns to `/`.
 - Unknown slug returns 404.
 
 ## Status bar and theme
-- Nav links are anchors (`/#work` and so on) so they also work from project pages.
+- Header (`StatusBar`) stays persistent across `/`, `/work/[slug]`, and `/about`.
+- Nav links: `work` (`/#work`), `skills` (`/#skills`), `about` (`/about`), `contact` (`/#contact`).
 - Theme defaults to charcoal, whatever the system setting. The toggle saves `light` or `dark` in `localStorage`
   (wrapped in try/catch) and sets `data-theme` on `<html>` before first paint.
 - The toggle is a button whose accessible name states the action: "Switch to light theme".

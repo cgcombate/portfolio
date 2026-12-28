@@ -40,8 +40,11 @@
 3. **Skip link `tabIndex={0}`**: Added `tabIndex={0}` on the skip link in `src/app/layout.tsx` so `Tab` focuses it reliably in WebKit/Safari as well as Chromium and Firefox.
 4. **`prefetch={false}` on project links (temporary)**: Set `prefetch={false}` on `<Link href="/work/${project.slug}">` in `src/components/project-index.tsx` so Next.js does not emit 404 prefetch requests before Task 6 creates `/work/[slug]`. **Remove `prefetch={false}` in Task 6.**
 5. **Row highlight & clickable hover fill**: Placed `::before` on `.project-link` (instead of `tr.project-row`) because `::before` on a `display: table-row` element generates an anonymous first table cell and shifts columns right. Per owner request, `.project-link::before` (`380ms`) and `.interactive-fill::before` (`320ms`, on nav links, handle, theme toggle, and footer links) animate a solid `#ffffff` left-to-right fill using `transform: scaleX(...)` with dark ink text on hover/focus (disabled under `prefers-reduced-motion: reduce`).
-6. **`ThemeToggle` state**: Uses `useSyncExternalStore` to read `data-theme` and avoid `react-hooks/set-state-in-effect` lint errors in React 19.
-7. **First-load JS baseline**: Measured `171.79 kB` gzipped on `/` in Task 1 (under the `180 kB` budget, ~8.2 kB headroom). Keep client leaves minimal (`"use client"` only where required).
+6. **Typography scale**: Adjusted to smaller sizes (`13px` body/table/intro, `15px` h1, `12px` nav/headers/footer) per owner preference, matching updated `docs/DESIGN_SYSTEM.md`.
+7. **Layout & route contract updated for Tasks 6–7**: Per owner direction, updated `docs/DESIGN_SYSTEM.md`, `docs/INTERACTION.md`, `docs/STRUCTURE.md`, and `docs/TASKS.md` from the `<dialog>` slide-over drawer + single-page `#about` to:
+   - Task 6: persistent `StatusBar` header + desktop split-pane `/work/[slug]` (project table on left with active row solid `#ffffff`, case study on right).
+   - Task 7: dedicated `/about` page with persistent `StatusBar` and left `Contents` sidebar (`Bio`, `Skills`, `Principles`). Update `about` nav link in `src/components/status-bar.tsx` from `/#about` to `/about` during Task 7.
+8. **First-load JS baseline**: Measured `171.79 kB` gzipped on `/` in Task 1 (under the `180 kB` budget, ~8.2 kB headroom). Keep client leaves minimal (`"use client"` only where required).
 
 ## Failing or skipped checks, known bugs
 - **Failing checks**: None. `npm run verify` (33 Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + check:content + build) passed after Task 4.

@@ -50,7 +50,7 @@ export function ThemeToggle() {
       type="button"
       onClick={handleToggle}
       aria-label={`Switch to ${nextTheme} theme`}
-      className="touch-target interactive-fill cursor-pointer border-0 bg-transparent p-0 text-[0.8125rem] text-muted hover:text-accent"
+      className="touch-target interactive-fill cursor-pointer border-0 bg-transparent p-0 text-[0.75rem] text-muted hover:text-accent"
     >
       [{nextTheme}]
     </button>

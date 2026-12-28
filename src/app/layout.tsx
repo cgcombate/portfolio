@@ -40,7 +40,7 @@ export default function RootLayout({
         <StatusBar handle={portfolio.hero.handle} />
         <div className="flex-1">{children}</div>
         <footer className="site-container pb-10 pt-16">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-rule pt-4 text-[0.8125rem] text-muted">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-rule pt-4 text-[0.75rem] text-muted">
             {portfolio.contact.links.map((link) => (
               <a
                 key={link.url}
