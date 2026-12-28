@@ -6,8 +6,11 @@
   - Task 2 (`8346fae`): Zod v4 content schemas (`src/data/schema.ts`), `TODO(owner)` placeholders (`src/data/portfolio.ts`), unit tests (`tests/unit/schemas.spec.ts`), QA evidence (`docs/qa/task-2.md`).
   - Task 3 (`a3fb847`): Charcoal + paper CSS tokens (`src/app/globals.css`), `JetBrains_Mono` via `next/font/google`, pre-paint theme script (`src/lib/theme-script.ts`), `StatusBar`, `ThemeToggle`, skip link, quiet footer, navigation + axe tests, QA evidence (`docs/qa/task-3.md`).
   - Task 4 (`3b6d333`): `Intro` (`src/components/intro.tsx`), server-rendered `ProjectIndex` table (`src/components/project-index.tsx`) with responsive `<640px` stacking and full-row links, no-JS and 320px/375px/768px/1440px tests (`tests/e2e/projects.spec.ts`), QA evidence (`docs/qa/task-4.md`).
-- **Open (not started, per scope boundary)**:
-  - Tasks 5–10 (`docs/TASKS.md`): stopped after Task 4 as instructed.
+  - Task 6 (`9fa0b83`): Case study split-pane route `/work/[slug]` (`src/app/work/[slug]/page.tsx`, `src/components/case-study.tsx`, `src/components/escape-to-home.tsx`, `src/app/not-found.tsx`), active row highlight in solid `#ffffff`, QA evidence (`docs/qa/task-6.md`).
+  - Task 7: `ProficiencyBar` (`src/components/proficiency-bar.tsx`), `Skills` (`src/components/skills.tsx`), and dedicated `/about` page with `Contents` sidebar (`src/app/about/page.tsx`, `src/components/about-contents.tsx`), updated `StatusBar` `about` link to `/about`, tests in `tests/e2e/about.spec.ts`, QA evidence (`docs/qa/task-7.md`).
+- **Open**:
+  - Task 5 (keyboard movement: `src/components/project-keys.tsx`, roving tabindex, `↑↓`/`j`/`k`/`Home`/`End` and keyboard hint).
+  - Tasks 8–10 (`docs/TASKS.md`: Contact API, Contact form + copy email, Headers/audits/budgets/manual pass).
 
 ## Commands and pinned versions
 - **Runtime**: Node `v24.11.0` (`.nvmrc` pins `24`), npm `11.6.1`.
@@ -53,7 +56,4 @@
 - **Pending MCP gate items**: Keyboard movement (`↑↓`/`j`/`k`/`Home`/`End`/`Enter`), form input `j` isolation, drawer open/close/reduced-motion, and contact abuse tests are marked `n/a` in `docs/qa/task-1.md` through `docs/qa/task-4.md` until Tasks 5–9.
 
 ## Next step
-Start **Task 5: Keyboard movement** (`docs/TASKS.md`):
-- Implement `src/components/project-keys.tsx` (roving tabindex, `ArrowDown`/`ArrowUp`/`j`/`k`/`Home`/`End` while focus is inside the project table, ignoring modifier keys and IME composition, keeping all links tabbable without JS).
-- Add the visible keyboard hint (`↑↓ or j k to move, enter to open`, hidden on touch / `@media (pointer: coarse)`).
-- Add keyboard movement tests in `tests/e2e/projects.spec.ts`, run `npm run verify` and the Playwright MCP gate, save `docs/qa/task-5.md`, and commit.
+Start **Task 5: Keyboard movement** (`docs/TASKS.md`) or **Task 8: Contact API**, then complete Tasks 9–10.

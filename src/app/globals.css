@@ -213,17 +213,20 @@ html[data-theme="light"] .project-row[data-active="true"] .project-link {
 }
 
 .interactive-fill:hover::before,
-.interactive-fill:focus-visible::before {
+.interactive-fill:focus-visible::before,
+.interactive-fill[data-active="true"]::before {
   transform: scaleX(1);
 }
 
 html[data-theme="dark"] .interactive-fill:hover,
-html[data-theme="dark"] .interactive-fill:focus-visible {
+html[data-theme="dark"] .interactive-fill:focus-visible,
+html[data-theme="dark"] .interactive-fill[data-active="true"] {
   color: #0d0e10;
 }
 
 html[data-theme="light"] .interactive-fill:hover,
-html[data-theme="light"] .interactive-fill:focus-visible {
+html[data-theme="light"] .interactive-fill:focus-visible,
+html[data-theme="light"] .interactive-fill[data-active="true"] {
   color: #1d1b16;
 }
 
