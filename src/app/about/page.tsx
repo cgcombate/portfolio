@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AboutContents } from "@/components/about-contents";
-import { PortraitLoader } from "@/components/portrait-loader";
+// import { PortraitLoader } from "@/components/portrait-loader";
 import { Skills } from "@/components/skills";
 import { portfolio } from "@/data/portfolio";
 import { isTodo } from "@/lib/content";
@@ -59,7 +59,7 @@ export default function AboutPage() {
       </div>
 
       <div className="desktop-work-right desktop-about-portrait min-h-0">
-        <PortraitLoader />
+        {/* <PortraitLoader /> */}
       </div>
     </main>
   );

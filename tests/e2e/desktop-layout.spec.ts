@@ -226,11 +226,5 @@ test.describe("desktop fixed 60/40 layout (>= 1024x600)", () => {
       .getByRole("navigation", { name: "About sections" })
       .getByRole("link", { name: "Skills" });
     await expect(skillsLink).toHaveAttribute("aria-current", "location");
-
-    // Portrait canvas or fallback img is present in the right 40% on desktop /about
-    const portrait = page.locator(
-      '.desktop-about-portrait canvas[role="img"], .desktop-about-portrait img',
-    );
-    await expect(portrait).toHaveCount(1);
   });
 });
