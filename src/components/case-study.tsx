@@ -34,6 +34,20 @@ export function CaseStudy({ project }: CaseStudyProps) {
         </div>
       </header>
 
+      {project.liveUrl ? (
+        <div className="mt-5">
+          <p className="text-[0.75rem] uppercase text-muted">Preview</p>
+          <div className="mt-2 border border-rule bg-bg">
+            <iframe
+              src={project.liveUrl}
+              title={`${project.title} live preview`}
+              loading="lazy"
+              className="block h-[320px] w-full bg-bg"
+            />
+          </div>
+        </div>
+      ) : null}
+
       <dl className="mt-5 space-y-5">
         <div>
           <dt className="text-[0.75rem] uppercase text-muted">Problem</dt>

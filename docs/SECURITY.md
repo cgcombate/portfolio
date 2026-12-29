@@ -4,7 +4,7 @@
 - Contact is `mailto:` only (navbar contact link) plus a footer `[copy email]` control with a selectable-text fallback. There is no contact form and no server-side contact API.
 
 ## Headers
-CSP (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`,
+CSP (`default-src 'self'`, `frame-src https:` for live project previews, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`,
 `form-action 'self'`), HSTS, `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`.
 

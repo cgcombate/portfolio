@@ -59,6 +59,20 @@ const data = {
         "Evaluated with consistent performance and high user satisfaction for ease of use, accuracy, and engagement. Status: discontinued.",
     },
     {
+      slug: "rizal-portfolio",
+      title: "Rizal — Portfolio as a Manuscript",
+      stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion"],
+      year: 2026,
+      problem:
+        "The Life, Works, and Writings of José Rizal course needed a portfolio that felt like a living manuscript, not a generic class site.",
+      solution:
+        "Built a React + TypeScript + Vite site styled as a paper-and-ink editorial manuscript, with an interactive dealt-card project deck, 3D cursor-following Rizal bust, pen-written signature animation, and keyboard/reduced-motion-friendly interactions.",
+      impact:
+        "Delivered an accessible, published course portfolio with live project previews and a distinct manuscript identity.",
+      liveUrl: "https://ceddev-rzl.vercel.app/",
+      repoUrl: "https://github.com/cgcombate/rizal-portfolio2.git",
+    },
+    {
       slug: "shopify-ecommerce",
       title: "Shopify e-commerce (locked)",
       stack: ["Shopify"],

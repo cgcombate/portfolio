@@ -89,6 +89,7 @@ test.describe("security headers, sitemap, and client bundle secrets", () => {
       expect(csp.get("img-src"), path).toBe("'self' data:");
       expect(csp.get("font-src"), path).toBe("'self'");
       expect(csp.get("connect-src"), path).toBe("'self'");
+      expect(csp.get("frame-src"), path).toBe("https:");
       expect(csp.get("object-src"), path).toBe("'none'");
       expect(csp.get("base-uri"), path).toBe("'self'");
       expect(csp.get("form-action"), path).toBe("'self'");
