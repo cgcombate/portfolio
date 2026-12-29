@@ -24,6 +24,7 @@ test.describe("intro and project table", () => {
       const link = page.getByRole("link", { name: project.title });
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", `/work/${project.slug}`);
+      await expect(link).not.toHaveAttribute("tabindex", /.*/);
     }
 
     await context.close();
@@ -41,6 +42,116 @@ test.describe("intro and project table", () => {
       );
       expect(overflow).toBe(true);
     }
+  });
+
+  test("supports roving tabindex and arrow, j/k, Home/End, and Enter movement", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const links = page.locator("table.project-table a.project-link");
+    const count = await links.count();
+    expect(count).toBe(portfolio.projects.length);
+
+    const tabIndexes = () =>
+      links.evaluateAll((elements) =>
+        elements.map((element) => (element as HTMLElement).tabIndex),
+      );
+
+    await expect
+      .poll(tabIndexes)
+      .toEqual([0, ...Array.from({ length: count - 1 }, () => -1)]);
+
+    // One tab stop: the first project link follows the theme toggle.
+    await page.getByRole("button", { name: /Switch to .* theme/ }).focus();
+    await page.keyboard.press("Tab");
+    await expect(links.nth(0)).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(links.nth(1)).not.toBeFocused();
+
+    await links.nth(0).focus();
+    await page.keyboard.press("j");
+    await expect(links.nth(1)).toBeFocused();
+    expect(await links.nth(1).getAttribute("tabindex")).toBe("0");
+    expect(await links.nth(0).getAttribute("tabindex")).toBe("-1");
+
+    await page.keyboard.press("ArrowDown");
+    await expect(links.nth(2)).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(links.nth(2)).toBeFocused();
+    await page.keyboard.press("j");
+    await expect(links.nth(2)).toBeFocused();
+
+    await page.keyboard.press("ArrowUp");
+    await expect(links.nth(1)).toBeFocused();
+    await page.keyboard.press("k");
+    await expect(links.nth(0)).toBeFocused();
+    await page.keyboard.press("k");
+    await expect(links.nth(0)).toBeFocused();
+
+    await page.keyboard.press("End");
+    await expect(links.nth(count - 1)).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(links.nth(0)).toBeFocused();
+
+    await page.keyboard.press("j");
+    await expect(links.nth(1)).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(`/work/${portfolio.projects[1]!.slug}`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: portfolio.projects[1]!.title }),
+    ).toBeVisible();
+  });
+
+  test("ignores project shortcuts with modifiers or during IME composition", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const first = page.locator("table.project-table a.project-link").first();
+    await first.focus();
+
+    const results = await first.evaluate((element) => {
+      const fire = (init: KeyboardEventInit) => {
+        const event = new KeyboardEvent("keydown", {
+          key: "j",
+          bubbles: true,
+          cancelable: true,
+          ...init,
+        });
+        element.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      return [
+        fire({ ctrlKey: true }),
+        fire({ altKey: true }),
+        fire({ metaKey: true }),
+        fire({ isComposing: true }),
+      ];
+    });
+
+    expect(results).toEqual([false, false, false, false]);
+    await expect(first).toBeFocused();
+  });
+
+  test("shows the keyboard hint on pointer devices and hides it on touch", async ({
+    page,
+    browser,
+  }) => {
+    await page.goto("/");
+    const hint = page.getByText("↑↓ or j k to move, enter to open");
+    await expect(hint).toBeVisible();
+
+    const touchContext = await browser.newContext({
+      hasTouch: true,
+      viewport: { width: 1440, height: 900 },
+    });
+    const touchPage = await touchContext.newPage();
+    await touchPage.goto("/");
+    await expect(
+      touchPage.getByText("↑↓ or j k to move, enter to open"),
+    ).toBeHidden();
+    await touchContext.close();
   });
 
   test("opens case study split-pane, highlights active row, supports Escape and 404", async ({

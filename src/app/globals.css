@@ -123,6 +123,10 @@ button {
   .touch-target {
     min-height: 44px;
   }
+
+  .keyboard-hint {
+    display: none;
+  }
 }
 
 @keyframes cursor-blink {
@@ -267,6 +271,9 @@ button {
   .slot-primary,
   .slot-clone {
     transition: none;
+  }
+  .slot-link:hover .slot-primary,
+  .slot-link:focus-visible .slot-primary {
     transform: none;
   }
   .slot-clone {

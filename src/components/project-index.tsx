@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Project } from "@/data/schema";
 import { ActiveProjectSync } from "./active-project-sync";
+import { ProjectKeys } from "./project-keys";
 
 interface ProjectIndexProps {
   projects: Project[];
@@ -12,10 +13,14 @@ export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
   return (
     <section id="work" aria-labelledby="work-heading" className="pt-2 pb-10">
       <ActiveProjectSync />
+      <ProjectKeys />
       <h2 id="work-heading" className="sr-only">
         Work
       </h2>
-      <table className="project-table w-full table-fixed border-collapse text-left">
+      <table
+        aria-describedby="work-keyboard-hint"
+        className="project-table w-full table-fixed border-collapse text-left"
+      >
         <thead className="sr-only sm:not-sr-only">
           <tr className="border-b border-rule text-[0.75rem] font-normal uppercase text-muted">
             <th scope="col" className="w-[14.2857%] py-2 pr-4 font-normal">
@@ -66,6 +71,12 @@ export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
           })}
         </tbody>
       </table>
+      <p
+        id="work-keyboard-hint"
+        className="keyboard-hint mt-2 text-[0.75rem] leading-[1.4] text-muted"
+      >
+        ↑↓ or j k to move, enter to open
+      </p>
     </section>
   );
 }
