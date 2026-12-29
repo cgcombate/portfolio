@@ -9,7 +9,7 @@ const data = {
     about: "TODO(owner): short paragraph about how you work.",
     availability: {
       open: true,
-      note: "TODO(owner): available from <month>",
+      note: "Reach me out for inquiries (I'm begging you pls)",
     },
   },
   technicalSkills: [
@@ -27,7 +27,7 @@ const data = {
       slug: "cyberguard-sme",
       title: "CyberGuard SME",
       stack: ["Python", "Flask", "pywebview", "PowerShell", "JavaScript"],
-      year: 2026, // TODO(owner): confirm year
+      year: 2026, // confirmed
       problem:
         "Small and medium businesses running Windows need early ransomware detection, storage-efficient backups, alert-driven containment and clean point-in-time recovery without replacing their antivirus or EDR tooling.",
       solution:
@@ -40,7 +40,7 @@ const data = {
       slug: "wastepal",
       title: "WastePal",
       stack: ["Flutter", "Kotlin", "Vision Transformer"],
-      year: 2025, // TODO(owner): confirm year
+      year: 2025, // confirmed
       problem:
         "Waste segregation is hard to get right, and environmental issues are increasingly urgent.",
       solution:
@@ -52,7 +52,7 @@ const data = {
       slug: "shopify-ecommerce",
       title: "Shopify e-commerce (locked)",
       stack: ["Shopify"],
-      year: 2026, // TODO(owner): confirm year
+      year: 2027, // confirmed
       problem: "TODO(owner): upcoming/locked project details pending.",
       solution: "TODO(owner): upcoming/locked project details pending.",
       impact: "TODO(owner): upcoming/locked project details pending.",

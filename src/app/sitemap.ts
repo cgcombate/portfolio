@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { portfolio } from "@/data/portfolio";
+import { isProjectVisible } from "@/lib/content";
 
 const FALLBACK_SITE_ORIGIN = "http://localhost:3000";
 
@@ -24,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/about",
-    ...portfolio.projects.map((project) => `/work/${project.slug}`),
+    ...portfolio.projects.filter(isProjectVisible).map((project) => `/work/${project.slug}`),
   ];
   return paths.map((path) => ({ url: `${origin}${path}` }));
 }

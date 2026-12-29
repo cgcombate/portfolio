@@ -2,13 +2,22 @@ import type { Metadata } from "next";
 import { AboutContents } from "@/components/about-contents";
 import { Skills } from "@/components/skills";
 import { portfolio } from "@/data/portfolio";
+import { isTodo, visibleItems } from "@/lib/content";
+
+const aboutText = isTodo(portfolio.hero.about) ? null : portfolio.hero.about;
+const visibleTechnical = visibleItems(portfolio.technicalSkills, (s) => s.name);
+const visibleSoft = visibleItems(portfolio.softSkills, (s) => s.principle);
+const hasSkills = visibleTechnical.length > 0 || visibleSoft.length > 0;
 
 export const metadata: Metadata = {
   title: `About — ${portfolio.hero.name}`,
-  description: portfolio.hero.about,
+  description: aboutText ?? portfolio.hero.intro,
 };
 
 export default function AboutPage() {
+  const note = isTodo(portfolio.hero.availability.note)
+    ? null
+    : portfolio.hero.availability.note;
   return (
     <main id="main" tabIndex={-1} className="split-container py-8">
       <div className="grid gap-10 md:grid-cols-[200px_minmax(0,1fr)] md:items-start">
@@ -21,18 +30,28 @@ export default function AboutPage() {
             >
               Bio
             </h1>
-            <p className="mt-3 max-w-[62ch] text-[0.8125rem] leading-[1.65] text-fg">
-              {portfolio.hero.about}
-            </p>
-            <p className="mt-3 text-[0.75rem] leading-[1.4] text-muted">
-              status: {portfolio.hero.availability.note}
-            </p>
+            {aboutText ? (
+              <p className="mt-3 max-w-[62ch] text-[0.8125rem] leading-[1.65] text-fg">
+                {aboutText}
+              </p>
+            ) : (
+              <p className="mt-3 max-w-[62ch] text-[0.8125rem] leading-[1.65] text-muted">
+                {portfolio.hero.intro}
+              </p>
+            )}
+            {note ? (
+              <p className="mt-3 text-[0.75rem] leading-[1.4] text-muted">
+                status: {note}
+              </p>
+            ) : null}
           </section>
 
-          <Skills
-            technicalSkills={portfolio.technicalSkills}
-            softSkills={portfolio.softSkills}
-          />
+          {hasSkills ? (
+            <Skills
+              technicalSkills={portfolio.technicalSkills}
+              softSkills={portfolio.softSkills}
+            />
+          ) : null}
         </div>
       </div>
     </main>

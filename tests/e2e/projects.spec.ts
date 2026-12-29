@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { portfolio } from "../../src/data/portfolio";
+import { isProjectVisible } from "../../src/lib/content";
+
+const visibleProjects = portfolio.projects.filter(isProjectVisible);
 
 test.describe("intro and project table", () => {
   test("renders intro and project table without JavaScript", async ({
@@ -21,11 +24,15 @@ test.describe("intro and project table", () => {
     const table = page.getByRole("table");
     await expect(table).toBeVisible();
 
-    for (const project of portfolio.projects) {
+    for (const project of visibleProjects) {
       const link = page.getByRole("link", { name: project.title });
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", `/work/${project.slug}`);
       await expect(link).not.toHaveAttribute("tabindex", /.*/);
+    }
+    // Projects with TODO(owner) fields are intentionally hidden from the UI.
+    for (const project of portfolio.projects.filter((p) => !isProjectVisible(p))) {
+      await expect(page.getByRole("link", { name: project.title })).toHaveCount(0);
     }
 
     await context.close();
@@ -53,7 +60,7 @@ test.describe("intro and project table", () => {
 
     const links = page.locator("table.project-table a.project-link");
     const count = await links.count();
-    expect(count).toBe(portfolio.projects.length);
+    expect(count).toBe(visibleProjects.length);
 
     const tabIndexes = () =>
       links.evaluateAll((elements) =>
@@ -78,15 +85,19 @@ test.describe("intro and project table", () => {
     expect(await links.nth(0).getAttribute("tabindex")).toBe("-1");
 
     await page.keyboard.press("ArrowDown");
-    await expect(links.nth(2)).toBeFocused();
+    await expect(links.nth(Math.min(2, count - 1))).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(links.nth(count - 1)).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(links.nth(2)).toBeFocused();
+    await expect(links.nth(count - 1)).toBeFocused();
     await page.keyboard.press("j");
-    await expect(links.nth(2)).toBeFocused();
+    await expect(links.nth(count - 1)).toBeFocused();
 
     await page.keyboard.press("ArrowUp");
-    await expect(links.nth(1)).toBeFocused();
+    await expect(links.nth(count - 2)).toBeFocused();
     await page.keyboard.press("k");
+    await expect(links.nth(Math.max(0, count - 3))).toBeFocused();
+    await page.keyboard.press("Home");
     await expect(links.nth(0)).toBeFocused();
     await page.keyboard.press("k");
     await expect(links.nth(0)).toBeFocused();
@@ -99,9 +110,9 @@ test.describe("intro and project table", () => {
     await page.keyboard.press("j");
     await expect(links.nth(1)).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(`/work/${portfolio.projects[1]!.slug}`);
+    await expect(page).toHaveURL(`/work/${visibleProjects[1]!.slug}`);
     await expect(
-      page.getByRole("heading", { level: 1, name: portfolio.projects[1]!.title }),
+      page.getByRole("heading", { level: 1, name: visibleProjects[1]!.title }),
     ).toBeVisible();
   });
 
@@ -158,7 +169,7 @@ test.describe("intro and project table", () => {
   test("opens case study split-pane, highlights active row, supports Escape and 404", async ({
     page,
   }) => {
-    const first = portfolio.projects[0]!;
+    const first = visibleProjects[0]!;
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
@@ -225,8 +236,8 @@ test.describe("intro and project table", () => {
   test("split-pane keeps active row in sync across links, Back/Forward, and refresh", async ({
     page,
   }) => {
-    const first = portfolio.projects[0]!;
-    const second = portfolio.projects[1]!;
+    const first = visibleProjects[0]!;
+    const second = visibleProjects[1]!;
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
@@ -271,7 +282,7 @@ test.describe("intro and project table", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`/work/${portfolio.projects[0]!.slug}`);
+    await page.goto(`/work/${visibleProjects[0]!.slug}`);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     const darkAxe = await new AxeBuilder({ page }).analyze();

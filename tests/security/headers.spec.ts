@@ -2,8 +2,10 @@ import { expect, test } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { portfolio } from "../../src/data/portfolio";
+import { isProjectVisible } from "../../src/lib/content";
 
 const SITE_ORIGIN = "http://127.0.0.1:3100";
+const visibleProjects = portfolio.projects.filter(isProjectVisible);
 
 const SECRET_NAMES = [
   "RESEND_API_KEY",
@@ -47,7 +49,7 @@ test.describe("security headers, sitemap, and client bundle secrets", () => {
     const cases: Array<{ path: string; status: number }> = [
       { path: "/", status: 200 },
       { path: "/about", status: 200 },
-      ...portfolio.projects.map((project) => ({
+      ...visibleProjects.map((project) => ({
         path: `/work/${project.slug}`,
         status: 200,
       })),
@@ -121,7 +123,7 @@ test.describe("security headers, sitemap, and client bundle secrets", () => {
     const expected = [
       `${SITE_ORIGIN}/`,
       `${SITE_ORIGIN}/about`,
-      ...portfolio.projects.map(
+      ...visibleProjects.map(
         (project) => `${SITE_ORIGIN}/work/${project.slug}`,
       ),
     ];
@@ -134,7 +136,7 @@ test.describe("security headers, sitemap, and client bundle secrets", () => {
     for (const path of [
       "/",
       "/about",
-      ...portfolio.projects.map((project) => `/work/${project.slug}`),
+      ...visibleProjects.map((project) => `/work/${project.slug}`),
     ]) {
       const page = await request.get(path);
       expect(page.status(), path).toBe(200);
@@ -174,7 +176,7 @@ test.describe("security headers, sitemap, and client bundle secrets", () => {
     const pages = [
       "/",
       "/about",
-      ...portfolio.projects.map((project) => `/work/${project.slug}`),
+      ...visibleProjects.map((project) => `/work/${project.slug}`),
     ];
     for (const path of pages) {
       const response = await request.get(path);

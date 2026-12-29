@@ -1,27 +1,42 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { portfolio } from "../../src/data/portfolio";
+import { isTodo, visibleItems } from "../../src/lib/content";
+
+const visibleTechnical = visibleItems(portfolio.technicalSkills, (s) => s.name);
+const visibleSoft = visibleItems(portfolio.softSkills, (s) => s.principle);
+const hasSkills = visibleTechnical.length > 0 || visibleSoft.length > 0;
+const aboutText = isTodo(portfolio.hero.about) ? null : portfolio.hero.about;
 
 test.describe("skills and dedicated /about page", () => {
-  test("renders proficiency bars with aria-hidden blocks and level words on /about", async ({
+  test("renders visible skills/principles and hides incomplete TODO items", async ({
     page,
   }) => {
     await page.goto("/about");
 
     const skillsSection = page.locator("#skills");
-    await expect(skillsSection).toBeVisible();
-
-    const firstSkill = portfolio.technicalSkills[0]!;
-    await expect(skillsSection.getByText(firstSkill.name)).toBeVisible();
-    await expect(
-      skillsSection.getByText(firstSkill.level, { exact: true }),
-    ).toBeVisible();
-
-    const hiddenBars = skillsSection.locator('[aria-hidden="true"]');
-    await expect(hiddenBars).toHaveCount(portfolio.technicalSkills.length);
+    if (hasSkills) {
+      await expect(skillsSection).toBeVisible();
+      if (visibleTechnical[0]) {
+        await expect(skillsSection.getByText(visibleTechnical[0].name)).toBeVisible();
+        await expect(
+          skillsSection.getByText(visibleTechnical[0].level, { exact: true }),
+        ).toBeVisible();
+      }
+      const hiddenBars = skillsSection.locator('[aria-hidden="true"]');
+      await expect(hiddenBars).toHaveCount(visibleTechnical.length);
+      for (const skill of portfolio.technicalSkills.filter((s) => isTodo(s.name))) {
+        await expect(skillsSection.getByText(skill.name)).toHaveCount(0);
+      }
+      for (const item of portfolio.softSkills.filter((s) => isTodo(s.principle))) {
+        await expect(skillsSection.getByText(item.principle)).toHaveCount(0);
+      }
+    } else {
+      await expect(skillsSection).toHaveCount(0);
+    }
   });
 
-  test("navigates to /about, shows Contents sidebar, and passes axe and reflow", async ({
+  test("navigates to /about, shows bio/contents, and passes axe and reflow", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -33,7 +48,12 @@ test.describe("skills and dedicated /about page", () => {
       .click();
     await expect(page).toHaveURL("/about");
 
-    await expect(page.getByText(portfolio.hero.about)).toBeVisible();
+    if (aboutText) {
+      await expect(page.getByText(aboutText)).toBeVisible();
+    } else {
+      await expect(page.getByText(portfolio.hero.about)).toHaveCount(0);
+      await expect(page.getByText(portfolio.hero.intro)).toBeVisible();
+    }
 
     const bioLink = page
       .getByRole("navigation", { name: "About sections" })

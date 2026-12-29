@@ -5,20 +5,23 @@ import { EscapeToHome } from "@/components/escape-to-home";
 import { Intro } from "@/components/intro";
 import { ProjectIndex } from "@/components/project-index";
 import { portfolio } from "@/data/portfolio";
+import { isProjectVisible } from "@/lib/content";
 
 interface WorkPageProps {
   params: Promise<{ slug: string }>;
 }
 
+const visibleProjects = portfolio.projects.filter(isProjectVisible);
+
 export function generateStaticParams() {
-  return portfolio.projects.map((project) => ({ slug: project.slug }));
+  return visibleProjects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: WorkPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = portfolio.projects.find((p) => p.slug === slug);
+  const project = visibleProjects.find((p) => p.slug === slug);
   if (!project) {
     return { title: `Not found — ${portfolio.hero.name}` };
   }
@@ -30,7 +33,7 @@ export async function generateMetadata({
 
 export default async function WorkPage({ params }: WorkPageProps) {
   const { slug } = await params;
-  const project = portfolio.projects.find((p) => p.slug === slug);
+  const project = visibleProjects.find((p) => p.slug === slug);
   if (!project) {
     notFound();
   }
@@ -43,7 +46,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
     >
       <div className="hidden min-w-0 md:block">
         <Intro hero={portfolio.hero} />
-        <ProjectIndex projects={portfolio.projects} activeSlug={project.slug} />
+        <ProjectIndex projects={visibleProjects} activeSlug={project.slug} />
       </div>
       <aside
         aria-label={project.title}
