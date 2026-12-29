@@ -101,6 +101,18 @@ test.describe("desktop fixed 60/40 layout (>= 1024x600)", () => {
     const isScrollable = await scrollRegion.evaluate(
       (el) => el.scrollHeight > el.clientHeight,
     );
+    expect(isScrollable).toBe(true);
+
+    // Mouse wheel over #about-scroll must scroll the container, not the page
+    const box = await scrollRegion.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.wheel(0, 240);
+    await expect
+      .poll(() => scrollRegion.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
     if (isScrollable) {
       const skillsLink = page
         .getByRole("navigation", { name: "About sections" })
