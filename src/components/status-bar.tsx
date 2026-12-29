@@ -1,24 +1,25 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
 
 interface StatusBarProps {
   handle: string;
+  email: string;
 }
 
 const NAV_ITEMS = [
   { label: "work", href: "/#work" },
   { label: "skills", href: "/about#skills" },
   { label: "about", href: "/about" },
-  { label: "contact", href: "/#contact" },
 ] as const;
 
-/** Top sticky status bar aligned on a 7-column grid with directory handle, nav links, and theme toggle. */
-export function StatusBar({ handle }: StatusBarProps) {
+/** Top sticky status bar with directory handle, nav links, mail contact, and theme toggle. */
+export function StatusBar({ handle, email }: StatusBarProps) {
+  const mailto = `mailto:${email}?subject=${encodeURIComponent("Portfolio inquiry")}`;
   return (
     <header className="sticky top-0 z-30 bg-bg">
-      <div className="site-container pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-rule pb-3 md:grid md:grid-cols-7 md:items-center md:gap-5">
-          <div className="flex items-center text-[0.8125rem] leading-[1.4] md:col-span-2">
+      <div className="site-container pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-rule pb-2">
+          <div className="flex items-center text-[0.8125rem] leading-[1.4]">
             <Link
               href="/"
               className="touch-target slot-link text-fg no-underline"
@@ -30,20 +31,17 @@ export function StatusBar({ handle }: StatusBarProps) {
                 </span>
               </span>
             </Link>
-            <span className="terminal-cursor" aria-hidden="true">
-              ▌
-            </span>
           </div>
 
           <nav
             aria-label="Primary"
-            className="flex flex-wrap items-center gap-x-4 gap-y-1 md:contents"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1"
           >
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="touch-target slot-link text-[0.75rem] text-muted no-underline md:col-span-1"
+                className="touch-target slot-link text-[0.75rem] text-muted no-underline"
               >
                 <span className="slot-text">
                   <span className="slot-primary">{item.label}</span>
@@ -53,7 +51,18 @@ export function StatusBar({ handle }: StatusBarProps) {
                 </span>
               </Link>
             ))}
-            <div className="md:col-span-1 md:justify-self-end">
+            <a
+              href={mailto}
+              className="touch-target slot-link text-[0.75rem] text-muted no-underline"
+            >
+              <span className="slot-text">
+                <span className="slot-primary">contact</span>
+                <span className="slot-clone" aria-hidden="true">
+                  contact
+                </span>
+              </span>
+            </a>
+            <div className="ml-1">
               <ThemeToggle />
             </div>
           </nav>

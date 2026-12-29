@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import { StatusBar } from "@/components/status-bar";
+import { CopyEmail } from "@/components/copy-email";
 import { portfolio } from "@/data/portfolio";
 import { THEME_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
@@ -36,17 +37,17 @@ export default function RootLayout({
         <a href="#main" tabIndex={0} className="skip-link">
           Skip to main content
         </a>
-        <StatusBar handle={portfolio.hero.handle} />
+        <StatusBar handle={portfolio.hero.handle} email={portfolio.contact.email} />
         <div className="flex-1">{children}</div>
-        <footer className="site-container pb-10 pt-16">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-rule pt-4 text-[0.75rem] text-muted md:grid md:grid-cols-7 md:gap-5">
-            {portfolio.contact.links.map((link, index) => (
+        <footer className="site-container pb-6 pt-8">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule pt-3 text-[0.75rem] text-muted">
+            {portfolio.contact.links.map((link) => (
               <a
                 key={link.url}
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`touch-target slot-link no-underline ${index === 0 ? "md:col-span-2" : "md:col-span-1"}`}
+                className="touch-target slot-link no-underline"
               >
                 <span className="slot-text">
                   <span className="slot-primary">{link.label}</span>
@@ -56,6 +57,7 @@ export default function RootLayout({
                 </span>
               </a>
             ))}
+            <CopyEmail email={portfolio.contact.email} />
           </div>
         </footer>
       </body>

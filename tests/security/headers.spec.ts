@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { portfolio } from "../../src/data/portfolio";
@@ -7,14 +7,7 @@ import { isProjectVisible } from "../../src/lib/content";
 const SITE_ORIGIN = "http://127.0.0.1:3100";
 const visibleProjects = portfolio.projects.filter(isProjectVisible);
 
-const SECRET_NAMES = [
-  "RESEND_API_KEY",
-  "CONTACT_TO",
-  "CONTACT_FROM",
-  "UPSTASH_REDIS_REST_URL",
-  "UPSTASH_REDIS_REST_TOKEN",
-  "SITE_URL",
-] as const;
+const SECRET_NAMES = ["SITE_URL"] as const;
 
 function parseCsp(header: string): Map<string, string> {
   const directives = new Map<string, string>();
@@ -43,7 +36,7 @@ function walk(dir: string): string[] {
 }
 
 test.describe("security headers, sitemap, and client bundle secrets", () => {
-  test("sets the required security headers on pages, API routes, sitemap, robots, and 404s", async ({
+  test("sets the required security headers on pages, sitemap, robots, and 404s", async ({
     request,
   }) => {
     const cases: Array<{ path: string; status: number }> = [
@@ -56,8 +49,6 @@ test.describe("security headers, sitemap, and client bundle secrets", () => {
       { path: "/work/not-a-real-project", status: 404 },
       { path: "/sitemap.xml", status: 200 },
       { path: "/robots.txt", status: 200 },
-      { path: "/api/contact", status: 405 },
-      { path: "/api/mock/state", status: 200 },
     ];
 
     for (const { path, status } of cases) {
@@ -106,7 +97,7 @@ test.describe("security headers, sitemap, and client bundle secrets", () => {
     }
   });
 
-  test("serves a sitemap with the home page, about page, and every project page", async ({
+  test("serves a sitemap with the home page, about page, and every visible project page", async ({
     request,
   }) => {
     const response = await request.get("/sitemap.xml");
@@ -129,10 +120,6 @@ test.describe("security headers, sitemap, and client bundle secrets", () => {
     ];
     expect(locs).toEqual(expected);
 
-    for (const loc of locs) {
-      expect(loc.startsWith(SITE_ORIGIN), loc).toBe(true);
-    }
-
     for (const path of [
       "/",
       "/about",
@@ -147,17 +134,7 @@ test.describe("security headers, sitemap, and client bundle secrets", () => {
     request,
   }) => {
     const forbidden = new Set<string>([...SECRET_NAMES]);
-    const secretValues = [
-      "owner@example.invalid",
-      "contact@example.invalid",
-      SITE_ORIGIN,
-      process.env.RESEND_API_KEY,
-      process.env.CONTACT_TO,
-      process.env.CONTACT_FROM,
-      process.env.UPSTASH_REDIS_REST_URL,
-      process.env.UPSTASH_REDIS_REST_TOKEN,
-      process.env.SITE_URL,
-    ];
+    const secretValues = [SITE_ORIGIN, process.env.SITE_URL];
     for (const value of secretValues) {
       if (typeof value === "string" && value.length >= 4) {
         forbidden.add(value);

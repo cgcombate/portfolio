@@ -1,4 +1,4 @@
-import { defineConfig, devices } from "@playwright/test";
+﻿import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
@@ -31,11 +31,6 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       SITE_URL: "http://127.0.0.1:3100",
-      CONTACT_MOCK: "1",
-      CONTACT_FROM: "Portfolio <contact@example.invalid>",
-      CONTACT_TO: "owner@example.invalid",
-      VERCEL_ENV: "",
-      VERCEL: "",
     },
   },
 });

@@ -12,8 +12,8 @@ Start only after the owner approves the docs. Every task must pass the gate in
 | 5 | Keyboard movement | keyboard tests pass |
 | 6 | Case study split-pane route (`/work/[slug]`) | split-pane, active row, and 404 tests pass |
 | 7 | Skills and dedicated `/about` page with `Contents` sidebar | bars read as words to screen readers; `/about` tests pass |
-| 8 | Contact API | abuse tests pass |
-| 9 | Contact form and copy command | all form states tested |
+| 8 | Contact API | superseded by approved spec change (contact = mailto + copy email) |
+| 9 | Contact form and copy command | superseded by approved spec change (contact = mailto + copy email) |
 | 10 | Headers, audits, budgets, manual pass | release checklist clean; owner approves deploy |
 
 ## Kickoff prompt

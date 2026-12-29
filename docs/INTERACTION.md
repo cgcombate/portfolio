@@ -1,4 +1,4 @@
-# Interaction
+﻿# Interaction
 
 ## Keyboard
 | Key | Where | Action |
@@ -54,27 +54,19 @@
 ## Status bar and theme
 - Header (`StatusBar`) stays persistent across `/`, `/work/[slug]`, and `/about`, sticky
   with `--bg` background.
-- Nav links: `work` (`/#work`), `skills` (`/about#skills`), `about` (`/about`),
-  `contact` (`/#contact`).
-- `StatusBar` uses the 7-column grid from 768 px (handle 2 columns, each nav link 1,
-  theme toggle 1). Footer links share the same 7-column grid.
+- Nav links: `work` (`/#work`), `skills` (`/about#skills`), `about` (`/about`).
+- `contact` is a `mailto:` link (`Portfolio inquiry` subject) using `contact.email`.
 - Theme defaults to charcoal, whatever the system setting. The toggle saves `light` or
   `dark` in `localStorage` (wrapped in try/catch) and sets `data-theme` on `<html>`
   before first paint.
 - The toggle is a button whose accessible name states the action: "Switch to light
   theme".
 
-## Contact form
-- Visible labels `name:`, `email:`, `message:` with correct `autocomplete`.
-- Validate on submit, then on change for fields already in error.
-- Errors sit under the field, linked with `aria-describedby`; focus the first invalid field.
-- States: idle, sending (button disabled), sent, failed. Announce through a live region.
-- On failure or rate limit keep what was typed and offer `[copy email]`.
-- `[copy email]` changes to `copied` for 2s. If clipboard access fails, show the
+## Contact
+- The contact section was removed from the home page; contact is mailto in the navbar and `[copy email]` in the footer.
+- `[copy email]` changes to `[copied]` for 2s. If clipboard access fails, show the
   address as selectable text.
-- The `website` honeypot is off-screen, `tabindex="-1"`, `autocomplete="off"`,
-  `aria-hidden="true"`; keyboard and screen-reader users never reach it.
-- Single-letter project shortcuts must not fire while typing in a form field.
+- The availability status line is shown under the intro.
 
 ## Proficiency bars
 Block characters are `aria-hidden`; the word beside them is the accessible value.

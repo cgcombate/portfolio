@@ -1,11 +1,11 @@
-import type { Hero } from "@/data/schema";
+﻿import type { Hero } from "@/data/schema";
 import { isTodo } from "@/lib/content";
 
 interface IntroProps {
   hero: Hero;
 }
 
-/** Intro section showing owner name, two-sentence summary, and availability status. */
+/** Intro section showing owner name, summary, and availability status. */
 export function Intro({ hero }: IntroProps) {
   const note = isTodo(hero.availability.note) ? null : hero.availability.note;
   return (
