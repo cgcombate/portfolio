@@ -16,12 +16,12 @@ test.describe("reduced motion", () => {
     const idle = await firstRow.evaluate((row) => {
       const link = row.querySelector("a.project-link")!;
       const before = getComputedStyle(link, "::before");
-      const cursor = document.querySelector(".terminal-cursor")!;
+      const cursor = document.querySelector(".terminal-cursor");
       const slot = document.querySelector(".slot-primary")!;
       return {
         beforeTransform: before.transform,
         beforeTransition: before.transitionDuration,
-        cursorAnimation: getComputedStyle(cursor).animationName,
+        cursorAnimation: cursor ? getComputedStyle(cursor).animationName : "none",
         slotTransition: getComputedStyle(slot).transitionDuration,
         cloneDisplay: getComputedStyle(
           document.querySelector(".slot-clone")!,

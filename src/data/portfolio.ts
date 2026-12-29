@@ -6,10 +6,20 @@ const data = {
     name: "Cedric Gian C. Combate",
     intro:
       "An average human aspiring to be something in this age of Ultron. I build things with AI, break them, fix them, and occasionally ship them. Aspiring AI Engineer — currently leveling up.",
-    about: "TODO(owner): short paragraph about how you work.",
+    about: `Yo! Let me have a little bit of your time for me to properly tell you my story. It all started when I was in 6th grade. There was this one game that I really got addicted to — namely, Graal Online Era.
+    
+    In this game you're basically a nobody — trying to be something at two existing paths, which is "cop" and "gangster". This game is a free-to-play 2D pixel-art open-world MMORPG set in a modern gangster-themed city, where players join gangs, fight in real-time PvP, grind jobs, and customize their avatars and houses on a shared server. 
+    
+    This game really shaped who I am today, especially how I interact with other people. I was also able to enhance my English grammar and things like that because of the international server the game has. I played 'til I fell asleep on the couch and in bed. 
+    
+    But enough with that, what I'm saying is, ever since I was a kid, video games have always been a part of me. During those years, they made me curious about tech. However, since resources and tech were scarce back then, at least for me — it has always been a struggle. 
+    
+    Fast forward to Senior High School which is technically First Year College but isn't. I chose STEM - ICT strand — hoping to get advanced knowledge on that path. Unfortunately, it was just a hoax, that ICT tag was only used for our early Capstone project (where two top students basically carried me). 
+    
+    The COVID-19 pandemic passed by, I reached the actual College education level. I was shocked on how professors of universities work. The cycle is basically introduction > activity > then you're now on your own. This bit, culture-shocked the bazingas out of me. I wasn't able to grasp most of the lessons (if there were any at least lol). I don't blame the professors, but maybe the educational system. They trynna bombard the students with bunch of meaningless tasks and activities that doesn't even contribute to their learning or at least their possibility of landing a job after this hellhole (sorry for the language).     `,
     availability: {
       open: true,
-      note: "Reach me out for inquiries (I'm begging you pls)",
+      note: "Reach out for inquiries (I'm begging you pls)",
     },
   },
   technicalSkills: [

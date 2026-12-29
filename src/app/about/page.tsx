@@ -15,10 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  const note = isTodo(portfolio.hero.availability.note)
-    ? null
-    : portfolio.hero.availability.note;
-  return (
+return (
     <main id="main" tabIndex={-1} className="split-container py-8">
       <div className="grid gap-10 md:grid-cols-[200px_minmax(0,1fr)] md:items-start">
         <AboutContents />
@@ -31,7 +28,7 @@ export default function AboutPage() {
               Bio
             </h1>
             {aboutText ? (
-              <p className="mt-3 max-w-[62ch] text-[0.8125rem] leading-[1.65] text-fg">
+              <p className="mt-3 max-w-[62ch] text-[0.8125rem] leading-[1.65] whitespace-pre-line text-fg">
                 {aboutText}
               </p>
             ) : (
@@ -39,11 +36,7 @@ export default function AboutPage() {
                 {portfolio.hero.intro}
               </p>
             )}
-            {note ? (
-              <p className="mt-3 text-[0.75rem] leading-[1.4] text-muted">
-                status: {note}
-              </p>
-            ) : null}
+
           </section>
 
           {hasSkills ? (

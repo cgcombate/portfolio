@@ -13,7 +13,7 @@ export const Hero = z.strictObject({
   handle: text(24),
   name: text(60),
   intro: text(280),
-  about: text(600),
+  about: text(2000),
   availability: z.strictObject({ open: z.boolean(), note: text(80) }),
 });
 
