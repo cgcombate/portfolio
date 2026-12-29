@@ -8,8 +8,9 @@
   - Task 4 (`3b6d333`, `a99bc26`): `Intro` (`src/components/intro.tsx`), server-rendered `ProjectIndex` table (`src/components/project-index.tsx`) aligned to 7-column proportions (`1/7`, `2/7`, `3/7`, `1/7`), responsive `<640px` stacking, full-row links, no-JS and 320px–1920px tests (`tests/e2e/projects.spec.ts`), QA evidence (`docs/qa/task-4.md`).
   - Task 6 (`9fa0b83`, `9d2ee75`, `a99bc26`): Case study split-pane route `/work/[slug]` (`src/app/work/[slug]/page.tsx`, `src/components/case-study.tsx`, `src/components/escape-to-home.tsx`, `src/components/active-project-sync.tsx`, `src/app/not-found.tsx`), active row solid `#ffffff`, `[close]` inline with year, repeat-click guard.
   - Task 7 (`61ff67f`, `5dfe545`, `2297241`): `ProficiencyBar` (`src/components/proficiency-bar.tsx`), `Skills` (`src/components/skills.tsx`) on `/about`, dedicated `/about` page with `Contents` sidebar (`src/app/about/page.tsx`, `src/components/about-contents.tsx`), `StatusBar` `skills` -> `/about#skills` and `about` -> `/about`, tests in `tests/e2e/about.spec.ts`, QA evidence (`docs/qa/task-7.md`).
+  - Task 0 (`0e2a2c5`): specs aligned to approved split-pane/about/7-column/hover/type design; `--fill`/`--fill-fg` tokens replace raw colors in `src/app/globals.css`, QA evidence (`docs/qa/task-0.md`).
+  - Task 5 (`325ff7a`): `ProjectKeys` roving tabindex + `↓↑`/`j`/`k`/`Home`/`End`/`Enter` movement, keyboard hint (hidden on touch), reduced-motion fill fix + `tests/a11y/motion.spec.ts`, QA evidence (`docs/qa/task-5.md`).
 - **Open**:
-  - **Task 5**: Keyboard movement (`src/components/project-keys.tsx`, roving tabindex, `↑↓`/`j`/`k`/`Home`/`End` and keyboard hint).
   - **Task 8**: Contact API (`POST /api/contact`, Upstash rate limit, Resend mail, `src/lib/contact-schema.ts`, `src/lib/env.ts`, `tests/security/api.spec.ts`).
   - **Task 9**: Contact form + `[copy email]` (`src/components/contact-form.tsx`, `src/components/copy-email.tsx`, `tests/e2e/contact.spec.ts`).
   - **Task 10**: Security headers (`next.config.ts`), `src/app/sitemap.ts`, `src/app/error.tsx`, `npm audit --omit=dev`, secret scan, Lighthouse/budgets/manual release checklist, and replacing remaining `TODO(owner)` placeholders.
@@ -35,10 +36,11 @@
 5. **Typography scale**: `13px` body/table/intro, `15px` `h1`, `12px` nav/headers/footer (`docs/DESIGN_SYSTEM.md`).
 
 ## Failing or skipped checks, known bugs
-- **Failing checks**: None (`npm run verify` passes: **42 passed** Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + build).
+- **Failing checks**: None (`npm run verify` passes: **54 passed** Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + build).
+- **First-load JS (latest, `/`)**: **176.71 kB** (180,952 B gzipped by the task-1 method, i.e. KiB labeled kB; 180.95 kB decimal). Budget is 180 kB by the task-1 convention; ~3.3 kB headroom, so the contact form plus error boundary must stay small (do not bundle zod on the client).
 - **Expected warnings**: `npm run check:content` warns on 14 `TODO(owner)` placeholders in `src/data/portfolio.ts` (`about`, `availability.note`, `technicalSkills`, `softSkills`, project years, locked Shopify e-commerce details) and exits `1` when `VERCEL_ENV=production`.
 - **Pending items**: Contact section (`/#contact`) has no target section yet until Task 9; Task 5 keyboard movement and Tasks 8–10 security/audit checks are still open.
 
 ## Next step
-1. Complete **Task 5** (`src/components/project-keys.tsx`, roving tabindex, `↑↓`/`j`/`k`/`Home`/`End`, visible keyboard hint, `tests/e2e/projects.spec.ts` keyboard tests, `docs/qa/task-5.md`).
+1. Re-run the Playwright MCP gate for **Task 6** and save `docs/qa/task-6.md` (task 6 code is already in place).
 2. Complete **Tasks 8–10** (`POST /api/contact`, contact form + copy email, security headers, sitemap, error boundary, audits, and owner `TODO(owner)` content fill).
