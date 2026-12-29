@@ -54,32 +54,32 @@ export function CaseStudy({ project }: CaseStudyProps) {
           <dt className="text-[0.75rem] uppercase text-muted">Stack</dt>
           <dd className="mt-1 ml-0 text-fg">{project.stack.join(", ")}</dd>
         </div>
-
-        {(project.liveUrl || project.repoUrl) && (
-          <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-rule pt-4">
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="touch-target interactive-fill text-[0.75rem] text-accent no-underline"
-              >
-                live
-              </a>
-            )}
-            {project.repoUrl && (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="touch-target interactive-fill text-[0.75rem] text-accent no-underline"
-              >
-                repo
-              </a>
-            )}
-          </div>
-        )}
       </dl>
+
+      {(project.liveUrl || project.repoUrl) && (
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-rule pt-4">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="touch-target interactive-fill text-[0.75rem] text-accent no-underline"
+            >
+              live
+            </a>
+          )}
+          {project.repoUrl && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="touch-target interactive-fill text-[0.75rem] text-accent no-underline"
+            >
+              repo
+            </a>
+          )}
+        </div>
+      )}
     </article>
   );
 }

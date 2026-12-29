@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { portfolio } from "../../src/data/portfolio";
 
 test.describe("intro and project table", () => {
@@ -219,5 +220,75 @@ test.describe("intro and project table", () => {
     const notFoundResponse = await page.goto("/work/does-not-exist");
     expect(notFoundResponse?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
+  });
+
+  test("split-pane keeps active row in sync across links, Back/Forward, and refresh", async ({
+    page,
+  }) => {
+    const first = portfolio.projects[0]!;
+    const second = portfolio.projects[1]!;
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    await page.getByRole("link", { name: first.title }).click();
+    await expect(page).toHaveURL(`/work/${first.slug}`);
+    await page.getByRole("link", { name: second.title }).click();
+    await expect(page).toHaveURL(`/work/${second.slug}`);
+
+    const activeRows = () =>
+      page
+        .locator("tr.project-row[data-active='true']")
+        .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-slug")));
+
+    await expect.poll(activeRows).toEqual([second.slug]);
+    await expect(
+      page.getByRole("link", { name: second.title }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.getByRole("link", { name: first.title }),
+    ).not.toHaveAttribute("aria-current", "page");
+
+    await page.goBack();
+    await expect(page).toHaveURL(`/work/${first.slug}`);
+    await expect.poll(activeRows).toEqual([first.slug]);
+    await expect(
+      page.getByRole("link", { name: first.title }),
+    ).toHaveAttribute("aria-current", "page");
+
+    await page.goForward();
+    await expect(page).toHaveURL(`/work/${second.slug}`);
+    await expect.poll(activeRows).toEqual([second.slug]);
+
+    await page.reload();
+    await expect(page).toHaveURL(`/work/${second.slug}`);
+    await expect.poll(activeRows).toEqual([second.slug]);
+    await expect(
+      page.getByRole("heading", { level: 1, name: second.title }),
+    ).toBeVisible();
+  });
+
+  test("case study route passes axe in charcoal and paper themes", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/work/${portfolio.projects[0]!.slug}`);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    const darkAxe = await new AxeBuilder({ page }).analyze();
+    expect(
+      darkAxe.violations.filter(
+        (v) => v.impact === "serious" || v.impact === "critical",
+      ),
+    ).toEqual([]);
+
+    await page.getByRole("button", { name: "Switch to light theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    const lightAxe = await new AxeBuilder({ page }).analyze();
+    expect(
+      lightAxe.violations.filter(
+        (v) => v.impact === "serious" || v.impact === "critical",
+      ),
+    ).toEqual([]);
   });
 });
