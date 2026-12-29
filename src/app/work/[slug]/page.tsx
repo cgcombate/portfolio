@@ -36,11 +36,15 @@ export default async function WorkPage({ params }: WorkPageProps) {
   }
 
   return (
-    <div className="split-container grid gap-10 md:grid-cols-2 md:items-start">
-      <main id="main" className="hidden min-w-0 md:block">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="split-container grid gap-10 md:grid-cols-2 md:items-start"
+    >
+      <div className="hidden min-w-0 md:block">
         <Intro hero={portfolio.hero} />
         <ProjectIndex projects={portfolio.projects} activeSlug={project.slug} />
-      </main>
+      </div>
       <aside
         aria-label={project.title}
         className="min-w-0 py-6 md:sticky md:top-14 md:border-l md:border-rule md:pl-8"
@@ -48,6 +52,6 @@ export default async function WorkPage({ params }: WorkPageProps) {
         <EscapeToHome />
         <CaseStudy project={project} />
       </aside>
-    </div>
+    </main>
   );
 }

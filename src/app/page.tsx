@@ -5,7 +5,7 @@ import { portfolio } from "@/data/portfolio";
 
 export default function HomePage() {
   return (
-    <main id="main" className="site-container">
+    <main id="main" tabIndex={-1} className="site-container">
       <Intro hero={portfolio.hero} />
       <ProjectIndex projects={portfolio.projects} />
       <section

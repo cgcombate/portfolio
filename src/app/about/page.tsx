@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main id="main" className="split-container py-8">
+    <main id="main" tabIndex={-1} className="split-container py-8">
       <div className="grid gap-10 md:grid-cols-[200px_minmax(0,1fr)] md:items-start">
         <AboutContents />
         <div className="min-w-0">

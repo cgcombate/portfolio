@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { portfolio } from "../../src/data/portfolio";
 
 test.describe("accessibility (axe)", () => {
   test("passes axe in charcoal (dark) and paper (light) themes", async ({
@@ -24,5 +25,22 @@ test.describe("accessibility (axe)", () => {
         (v) => v.impact === "serious" || v.impact === "critical",
       ),
     ).toEqual([]);
+  });
+
+  test("reports zero axe violations on every route, including /about and 404", async ({
+    page,
+  }) => {
+    const routes = [
+      "/",
+      "/about",
+      `/work/${portfolio.projects[0]!.slug}`,
+      "/does-not-exist",
+    ];
+
+    for (const route of routes) {
+      await page.goto(route);
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations, route).toEqual([]);
+    }
   });
 });

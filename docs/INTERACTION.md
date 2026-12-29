@@ -17,7 +17,7 @@
   `tabindex`, so without JavaScript every link remains tabbable.
 - A visible hint under the table reads: `↑↓ or j k to move, enter to open`. Hide on
   touch devices (`pointer: coarse`).
-- First focusable element is a skip link to the work section.
+- First focusable element is a skip link to the current page's main content (`#main`).
 
 ## Project rows
 - A real `<table>`. The project cell holds a link to `/work/<slug>`; its `::after` hit

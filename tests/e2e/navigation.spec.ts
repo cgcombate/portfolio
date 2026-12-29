@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { portfolio } from "../../src/data/portfolio";
 
 test.describe("status bar, navigation, and theme", () => {
   test("defaults to charcoal even with light system preference", async ({
@@ -22,9 +23,9 @@ test.describe("status bar, navigation, and theme", () => {
     await page.goto("/");
 
     await page.keyboard.press("Tab");
-    const skipLink = page.getByRole("link", { name: "Skip to work" });
+    const skipLink = page.getByRole("link", { name: "Skip to main content" });
     await expect(skipLink).toBeFocused();
-    await expect(skipLink).toHaveAttribute("href", "/#work");
+    await expect(skipLink).toHaveAttribute("href", "#main");
 
     const toggle = page.getByRole("button", { name: "Switch to light theme" });
     await toggle.click();
@@ -36,6 +37,47 @@ test.describe("status bar, navigation, and theme", () => {
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  });
+
+  test("skip link targets and focuses the current page's main content on every route", async ({
+    page,
+  }) => {
+    const routes = [
+      { path: "/", status: 200 },
+      { path: "/about", status: 200 },
+      { path: `/work/${portfolio.projects[0]!.slug}`, status: 200 },
+      { path: "/does-not-exist", status: 404 },
+    ];
+
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 375, height: 812 },
+    ]) {
+      await page.setViewportSize(viewport);
+
+      for (const route of routes) {
+        const response = await page.goto(route.path);
+        if (route.status === 404) {
+          expect(response?.status(), route.path).toBe(404);
+        } else {
+          expect([200, 304], route.path).toContain(response?.status());
+        }
+
+        const skipLink = page.getByRole("link", {
+          name: "Skip to main content",
+        });
+        const main = page.locator("main#main");
+        await expect(skipLink).toHaveAttribute("href", "#main");
+        await expect(page.locator("main")).toHaveCount(1);
+        await expect(main).toBeVisible();
+
+        await page.keyboard.press("Tab");
+        await expect(skipLink).toBeFocused();
+        await page.keyboard.press("Enter");
+        await expect(main).toBeFocused();
+        await expect(page).toHaveURL(`${route.path}#main`);
+      }
+    }
   });
 
   test("continues to work when localStorage throws", async ({ browser }) => {

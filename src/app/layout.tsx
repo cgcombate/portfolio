@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
-import Link from "next/link";
 import { StatusBar } from "@/components/status-bar";
 import { portfolio } from "@/data/portfolio";
 import { THEME_SCRIPT } from "@/lib/theme-script";
@@ -34,9 +33,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <Link href="/#work" tabIndex={0} className="skip-link">
-          Skip to work
-        </Link>
+        <a href="#main" tabIndex={0} className="skip-link">
+          Skip to main content
+        </a>
         <StatusBar handle={portfolio.hero.handle} />
         <div className="flex-1">{children}</div>
         <footer className="site-container pb-10 pt-16">
