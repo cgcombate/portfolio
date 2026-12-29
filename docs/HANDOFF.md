@@ -10,8 +10,9 @@
   - Task 7 (`61ff67f`, `5dfe545`, `2297241`): `ProficiencyBar` (`src/components/proficiency-bar.tsx`), `Skills` (`src/components/skills.tsx`) on `/about`, dedicated `/about` page with `Contents` sidebar (`src/app/about/page.tsx`, `src/components/about-contents.tsx`), `StatusBar` `skills` -> `/about#skills` and `about` -> `/about`, tests in `tests/e2e/about.spec.ts`, QA evidence (`docs/qa/task-7.md`).
   - Task 0 (`0e2a2c5`): specs aligned to approved split-pane/about/7-column/hover/type design; `--fill`/`--fill-fg` tokens replace raw colors in `src/app/globals.css`, QA evidence (`docs/qa/task-0.md`).
   - Task 5 (`325ff7a`): `ProjectKeys` roving tabindex + `↓↑`/`j`/`k`/`Home`/`End`/`Enter` movement, keyboard hint (hidden on touch), reduced-motion fill fix + `tests/a11y/motion.spec.ts`, QA evidence (`docs/qa/task-5.md`).
+  - Task 6 gate (`42d63e3`): re-ran split-pane/axe verification; QA evidence (`docs/qa/task-6.md`).
+  - Task 8 (`1bfe738`): Contact API (`POST /api/contact` in `src/app/api/contact/route.ts`, handler order in `src/lib/contact-handler.ts`, zod schema in `src/lib/contact-schema.ts`, fail-closed config in `src/lib/env.ts`, Upstash + memory rate limiting in `src/lib/rate-limit.ts`, Resend/plain-text mail in `src/lib/mail.ts`, mock store + `/api/mock/state` in `src/lib/mock-state*.ts`, shared client-safe rules in `src/lib/contact-rules.ts`); unit tests (`tests/unit/contact-config.spec.ts`, `rate-limit.spec.ts`, `contact-handler.spec.ts`) and serial Chromium abuse tests (`tests/security/api.spec.ts`); QA evidence (`docs/qa/task-8.md`).
 - **Open**:
-  - **Task 8**: Contact API (`POST /api/contact`, Upstash rate limit, Resend mail, `src/lib/contact-schema.ts`, `src/lib/env.ts`, `tests/security/api.spec.ts`).
   - **Task 9**: Contact form + `[copy email]` (`src/components/contact-form.tsx`, `src/components/copy-email.tsx`, `tests/e2e/contact.spec.ts`).
   - **Task 10**: Security headers (`next.config.ts`), `src/app/sitemap.ts`, `src/app/error.tsx`, `npm audit --omit=dev`, secret scan, Lighthouse/budgets/manual release checklist, and replacing remaining `TODO(owner)` placeholders.
 
@@ -21,8 +22,8 @@
 - **Dev server**: `npm run dev`
 - **Production build & start**: `npm run build` then `npm run start`
 - **Full verification gate**: `npm run verify` (`lint`, `typecheck`, `check:content`, `build`, `test:e2e`; Playwright runs on `127.0.0.1:3100` with `reuseExistingServer: false`)
-- **Pinned `dependencies`** (`package.json`): `motion@15.0.3`, `next@16.5.3`, `react@19.3.1`, `react-dom@19.3.1`, `zod@4.6.7`.
-- **Not yet installed**: `@upstash/ratelimit`, `@upstash/redis`, `resend` (reserved for Task 8).
+- **Pinned `dependencies`** (`package.json`): `@upstash/ratelimit@2.2.4`, `@upstash/redis@1.41.1`, `motion@15.0.3`, `next@16.5.3`, `react@19.3.1`, `react-dom@19.3.1`, `resend@6.51.2`, `zod@4.6.7`.
+- **Playwright server env** (`playwright.config.ts`): webServer runs the built app with `SITE_URL=http://127.0.0.1:3100`, `CONTACT_MOCK=1`, `CONTACT_FROM`/`CONTACT_TO` `.invalid` addresses, empty `VERCEL_ENV`/`VERCEL` (mock mode; never enabled in production/preview).
 
 ## Decisions and spec departures
 1. **Git & favicon**: Initialized local git on `master`; added `src/app/icon.svg` in Task 1 to avoid `/favicon.ico` 404 console errors.
@@ -36,11 +37,11 @@
 5. **Typography scale**: `13px` body/table/intro, `15px` `h1`, `12px` nav/headers/footer (`docs/DESIGN_SYSTEM.md`).
 
 ## Failing or skipped checks, known bugs
-- **Failing checks**: None (`npm run verify` passes: **54 passed** Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + build).
-- **First-load JS (latest, `/`)**: **176.71 kB** (180,952 B gzipped by the task-1 method, i.e. KiB labeled kB; 180.95 kB decimal). Budget is 180 kB by the task-1 convention; ~3.3 kB headroom, so the contact form plus error boundary must stay small (do not bundle zod on the client).
+- **Failing checks**: None (`npm run verify` passes: **144 passed, 24 skipped** Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + build; the 24 skips are the 12 serial Chromium-only contact API abuse tests in Firefox and WebKit).
+- **First-load JS (latest, `/`)**: **176.71 kB** (180,952 B gzipped by the task-1 method, i.e. KiB labeled kB; 180.95 kB decimal), unchanged by Task 8. Budget is 180 kB by the task-1 convention; ~3.3 kB headroom, so the contact form plus error boundary must stay small (do not bundle zod on the client).
 - **Expected warnings**: `npm run check:content` warns on 14 `TODO(owner)` placeholders in `src/data/portfolio.ts` (`about`, `availability.note`, `technicalSkills`, `softSkills`, project years, locked Shopify e-commerce details) and exits `1` when `VERCEL_ENV=production`.
-- **Pending items**: Contact section (`/#contact`) has no target section yet until Task 9; Task 5 keyboard movement and Tasks 8–10 security/audit checks are still open.
+- **Pending items**: Contact section (`/#contact`) has no target section yet until Task 9; Tasks 9–10 (form UI, security headers, sitemap, error boundary, audits, manual checks) are still open.
 
 ## Next step
-1. Re-run the Playwright MCP gate for **Task 6** and save `docs/qa/task-6.md` (task 6 code is already in place).
-2. Complete **Tasks 8–10** (`POST /api/contact`, contact form + copy email, security headers, sitemap, error boundary, audits, and owner `TODO(owner)` content fill).
+1. Complete **Task 9**: contact form section at `/#contact` using the shared rules in `src/lib/contact-rules.ts`, `[copy email]`, and `tests/e2e/contact.spec.ts`; keep first-load JS within the 180 kB budget.
+2. Complete **Task 10**: security headers (`next.config.ts`), `src/app/sitemap.ts`, `src/app/error.tsx`, `tests/security/headers.spec.ts`, `npm audit --omit=dev`, git-history secret scan, README deploy/setup docs, and list owner `TODO(owner)` inputs and manual checks.
