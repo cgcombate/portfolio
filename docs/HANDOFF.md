@@ -12,9 +12,9 @@
   - Task 5 (`325ff7a`): `ProjectKeys` roving tabindex + `↓↑`/`j`/`k`/`Home`/`End`/`Enter` movement, keyboard hint (hidden on touch), reduced-motion fill fix + `tests/a11y/motion.spec.ts`, QA evidence (`docs/qa/task-5.md`).
   - Task 6 gate (`42d63e3`): re-ran split-pane/axe verification; QA evidence (`docs/qa/task-6.md`).
   - Task 8 (`1bfe738`): Contact API (`POST /api/contact` in `src/app/api/contact/route.ts`, handler order in `src/lib/contact-handler.ts`, zod schema in `src/lib/contact-schema.ts`, fail-closed config in `src/lib/env.ts`, Upstash + memory rate limiting in `src/lib/rate-limit.ts`, Resend/plain-text mail in `src/lib/mail.ts`, mock store + `/api/mock/state` in `src/lib/mock-state*.ts`, shared client-safe rules in `src/lib/contact-rules.ts`); unit tests (`tests/unit/contact-config.spec.ts`, `rate-limit.spec.ts`, `contact-handler.spec.ts`) and serial Chromium abuse tests (`tests/security/api.spec.ts`); QA evidence (`docs/qa/task-8.md`).
+  - Task 9 (`c660251`): Contact form section at `/#contact` (`src/app/page.tsx`, `src/components/contact-form.tsx`, `src/components/copy-email.tsx`, styles in `src/app/globals.css`), shared client-safe validation in `src/lib/contact-rules.ts`, tests (`tests/unit/contact-rules.spec.ts`, `tests/e2e/contact.spec.ts`), QA evidence (`docs/qa/task-9.md`).
 - **Open**:
-  - **Task 9**: Contact form + `[copy email]` (`src/components/contact-form.tsx`, `src/components/copy-email.tsx`, `tests/e2e/contact.spec.ts`).
-  - **Task 10**: Security headers (`next.config.ts`), `src/app/sitemap.ts`, `src/app/error.tsx`, `npm audit --omit=dev`, secret scan, Lighthouse/budgets/manual release checklist, and replacing remaining `TODO(owner)` placeholders.
+  - **Task 10**: Security headers (`next.config.ts`), `src/app/sitemap.ts`, `src/app/error.tsx`, `tests/security/headers.spec.ts`, `npm audit --omit=dev`, secret scan, README deploy/setup docs, Lighthouse/budgets/manual release checklist, and replacing remaining `TODO(owner)` placeholders.
 
 ## Commands and pinned versions
 - **Runtime**: Node `v24.11.0` (`.nvmrc` pins `24`), npm `11.6.1`.
@@ -35,13 +35,13 @@
 4. **Split-pane `/work/[slug]` & dedicated `/about` (replacing `<dialog>` drawer & single-page `#about`)**:
    - Per owner direction, `/work/[slug]` renders a 50/50 split (`md:grid-cols-2`) directly (without `@panel` intercepting routes, which caused blank main on repeat clicks) and `/about` holds `Bio`, `Skills`, and `Principles` with a `Contents` sidebar.
 5. **Typography scale**: `13px` body/table/intro, `15px` `h1`, `12px` nav/headers/footer (`docs/DESIGN_SYSTEM.md`).
+6. **Contact form (Task 9)**: `src/components/contact-form.tsx` keeps its draft in a ref plus state so rapid input events never read a stale render snapshot; client validation imports only `src/lib/contact-rules.ts` (never zod). WebKit's default tabbing mode in Playwright skips plain `<a href>` links on forward Tab (existing nav/footer links too), so the contact tab-order test checks forward adjacency on Chromium/Firefox and copy → footer adjacency via Shift+Tab on WebKit; the honeypot is never focused in any browser.
 
 ## Failing or skipped checks, known bugs
-- **Failing checks**: None (`npm run verify` passes: **144 passed, 24 skipped** Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + build; the 24 skips are the 12 serial Chromium-only contact API abuse tests in Firefox and WebKit).
-- **First-load JS (latest, `/`)**: **176.71 kB** (180,952 B gzipped by the task-1 method, i.e. KiB labeled kB; 180.95 kB decimal), unchanged by Task 8. Budget is 180 kB by the task-1 convention; ~3.3 kB headroom, so the contact form plus error boundary must stay small (do not bundle zod on the client).
+- **Failing checks**: None (`npm run verify` passes: **192 passed, 24 skipped** Playwright tests across Chromium, Firefox, WebKit + lint + typecheck + build; the 24 skips are the 12 serial Chromium-only contact API abuse tests in Firefox and WebKit).
+- **First-load JS (latest, `/`)**: **178.88 kB** (183,175 B gzipped by the task-1 method, i.e. KiB labeled kB; 183.18 kB decimal), after Task 9. Budget is 180 kB by the task-1 convention (184,320 B): **1,145 B headroom**, so the Task 10 error boundary must stay tiny — measure after adding it, and if it exceeds the limit stop and ask rather than raising the limit.
 - **Expected warnings**: `npm run check:content` warns on 14 `TODO(owner)` placeholders in `src/data/portfolio.ts` (`about`, `availability.note`, `technicalSkills`, `softSkills`, project years, locked Shopify e-commerce details) and exits `1` when `VERCEL_ENV=production`.
-- **Pending items**: Contact section (`/#contact`) has no target section yet until Task 9; Tasks 9–10 (form UI, security headers, sitemap, error boundary, audits, manual checks) are still open.
+- **Pending items**: Task 10 (security headers, sitemap, error boundary, audits, README deploy/setup docs, manual release checklist) is still open.
 
 ## Next step
-1. Complete **Task 9**: contact form section at `/#contact` using the shared rules in `src/lib/contact-rules.ts`, `[copy email]`, and `tests/e2e/contact.spec.ts`; keep first-load JS within the 180 kB budget.
-2. Complete **Task 10**: security headers (`next.config.ts`), `src/app/sitemap.ts`, `src/app/error.tsx`, `tests/security/headers.spec.ts`, `npm audit --omit=dev`, git-history secret scan, README deploy/setup docs, and list owner `TODO(owner)` inputs and manual checks.
+1. Complete **Task 10**: security headers (`next.config.ts`), `src/app/sitemap.ts`, `src/app/error.tsx`, `tests/security/headers.spec.ts`, `npm audit --omit=dev`, git-history secret scan, README deploy/setup docs, and list owner `TODO(owner)` inputs and manual checks. Measure first-load JS after adding `error.tsx`; if it exceeds the 180 kB convention, stop and ask.
