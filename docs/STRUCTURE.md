@@ -20,7 +20,7 @@
 ├── docs/
 │   ├── STRUCTURE.md                  This tree
 │   ├── DESIGN_SYSTEM.md              Tokens, type, layout, motion, banlist
-│   ├── INTERACTION.md                Keyboard, drawer, focus, form behavior
+│   ├── INTERACTION.md                Keyboard, split-pane, focus, form behavior
 │   ├── CONTENT_SCHEMA.md             Zod schemas and writing rules
 │   ├── SECURITY.md                   Contact API contract and hardening
 │   ├── QA_SECURITY_PLAYWRIGHT.md     MCP gate, abuse tests, evidence format
@@ -34,8 +34,8 @@
 ├── src/
 │   ├── app/
 │   │   ├── layout.tsx                Root shell, fonts, theme script, metadata
-│   │   ├── page.tsx                  Single page composing all sections
-│   │   ├── globals.css               Tailwind import, tokens, base styles
+│   │   ├── page.tsx                  Index: intro, work table, contact section
+│   │   ├── globals.css               Tailwind import, tokens, base styles, hover motion
 │   │   ├── not-found.tsx             404 in the directory style
 │   │   ├── error.tsx                 Recoverable error screen
 │   │   ├── sitemap.ts                Sitemap including project pages
@@ -44,13 +44,15 @@
 │   │   ├── work/[slug]/page.tsx      Case study split-pane (table + details)
 │   │   └── api/contact/route.ts      Validated, rate-limited message endpoint
 │   ├── components/
-│   │   ├── status-bar.tsx            Name, cursor, nav, theme toggle
+│   │   ├── status-bar.tsx            Name, cursor, nav, theme toggle (7-column grid)
 │   │   ├── theme-toggle.tsx          Switches and saves the theme
 │   │   ├── intro.tsx                 Who, what, availability
 │   │   ├── project-index.tsx         Server-rendered project table
-│   │   ├── project-keys.tsx          Arrow and j/k focus movement
+│   │   ├── project-keys.tsx          Arrow and j/k roving focus movement
+│   │   ├── active-project-sync.tsx   Keeps active row state and repeat-click guard
 │   │   ├── case-study.tsx            Shared case study body
-│   │   ├── drawer.tsx                Dialog shell and transitions
+│   │   ├── escape-to-home.tsx        Esc returns from /work/[slug] to /
+│   │   ├── about-contents.tsx        /about Contents sidebar active state
 │   │   ├── skills.tsx                Two-column stack and principles
 │   │   ├── proficiency-bar.tsx       Block bar with text equivalent
 │   │   ├── contact-form.tsx          Form states and submission
@@ -60,14 +62,14 @@
 │   │   └── schema.ts                 Zod schemas and inferred types
 │   └── lib/
 │       ├── contact-schema.ts         Form schema shared by client and server
-│       ├── rate-limit.ts             Upstash limiter
-│       ├── mail.ts                   Server-only mail delivery
+│       ├── rate-limit.ts             Upstash limiter (memory mock in tests/dev)
+│       ├── mail.ts                   Server-only mail delivery (mock in tests/dev)
 │       ├── env.ts                    Validates server environment
-│       ├── motion.ts                 Spring presets and reduced-motion helper
 │       └── theme-script.ts           Pre-paint theme snippet
 └── tests/
     ├── e2e/navigation.spec.ts        Status bar, anchors, theme
-    ├── e2e/projects.spec.ts          Keyboard, drawer, deep links, history
+    ├── e2e/projects.spec.ts          Keyboard, split-pane, selected states, 404
+    ├── e2e/about.spec.ts             /about Contents sidebar, skills, reflow
     ├── e2e/contact.spec.ts           Form states and copy command
     ├── a11y/axe.spec.ts              Accessibility in both themes
     ├── a11y/motion.spec.ts           Reduced-motion behavior

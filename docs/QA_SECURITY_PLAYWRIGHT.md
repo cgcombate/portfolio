@@ -15,16 +15,18 @@ Automated browsers: Chromium, Firefox, WebKit.
 Mark items not built yet as "n/a (task N)". Never mark them passed.
 
 - [ ] `npm run build` and `npm run verify` exit 0
-- [ ] Screenshots at 1440x900, 768x1024, 375x812, charcoal and paper
-- [ ] No overflow at each width, drawer closed and open:
+- [ ] Screenshots at 1440x900, 768x1024, 375x812, charcoal and paper, for `/` and the
+      task's route(s) (`/work/[slug]`, `/about`, `/#contact`)
+- [ ] No overflow at each width and theme:
       `document.documentElement.scrollWidth <= window.innerWidth`
+- [ ] 7-column grid alignment at 1440 px (status bar, footer, table columns)
 - [ ] Zero console errors, warnings, hydration messages, and failed requests
 - [ ] No third-party requests
 - [ ] Keyboard only: skip link, arrows and `j`/`k`, `Home`/`End`, `Enter`, `Esc`,
-      focus visible everywhere and returned after the drawer closes
+      focus visible everywhere; `Esc`/`[close]` returns to `/`
 - [ ] `j` typed into a form field stays text
 - [ ] Accessibility snapshot: names, landmarks, heading order; axe has no serious or critical issues
-- [ ] Reduced motion: drawer is instant, cursor is static
+- [ ] Reduced motion: hover fills appear instantly with no transition/transform, cursor is static
 - [ ] Design banlist checked against the screenshots
 
 ## Contact form abuse
@@ -47,7 +49,7 @@ Email fields may reject a payload with 400 first; that is a pass.
 - `npm audit --omit=dev` has no high or critical issues; git history passes a secret scan.
 
 ## Also automated
-All drawer close paths, Back/Forward, refresh, unknown slug, theme persistence with no flash
+Split-pane links, Back/Forward, refresh, unknown slug, theme persistence with no flash
 and with blocked storage, content without JavaScript, clipboard denied.
 
 ## Evidence
