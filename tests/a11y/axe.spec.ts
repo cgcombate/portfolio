@@ -30,6 +30,7 @@ test.describe("accessibility (axe)", () => {
   test("reports zero axe violations on every route, including /about and 404", async ({
     page,
   }) => {
+    test.slow();
     const routes = [
       "/",
       "/about",

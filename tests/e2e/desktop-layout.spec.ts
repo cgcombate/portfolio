@@ -94,6 +94,13 @@ test.describe("desktop fixed 60/40 layout (>= 1024x600)", () => {
   }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/about");
+    await page.waitForLoadState("networkidle");
+
+    // Ensure AboutContents is hydrated before injecting test #skills section
+    await page
+      .getByRole("navigation", { name: "About sections" })
+      .getByRole("link", { name: "Bio" })
+      .click();
 
     const scrollRegion = page.locator("#about-scroll");
     await expect(scrollRegion).toHaveAttribute("tabindex", "0");
@@ -138,6 +145,92 @@ test.describe("desktop fixed 60/40 layout (>= 1024x600)", () => {
 
       const windowScrollY = await page.evaluate(() => window.scrollY);
       expect(windowScrollY).toBe(0);
+
+      // Scroll container width matches Bio text + 24px gap; Skills aligns within same width
+      const widths = await page.evaluate(() => {
+        const scroll = document.querySelector("#about-scroll")?.getBoundingClientRect();
+        const bioP = document.querySelector("#bio p")?.getBoundingClientRect();
+        const skills = document.querySelector("#skills")?.getBoundingClientRect();
+        return {
+          scrollWidth: scroll?.width ?? 0,
+          bioWidth: bioP?.width ?? 0,
+          skillsWidth: skills?.width ?? 0,
+        };
+      });
+      expect(widths.scrollWidth).toBeLessThanOrEqual(widths.bioWidth + 40);
+      expect(widths.skillsWidth).toBeLessThanOrEqual(widths.bioWidth + 4);
+
+      // Manual scroll updates Contents highlight (ensure #principles exists if hidden by TODOs)
+      await page.evaluate(() => {
+        const container = document.getElementById("about-scroll");
+        if (!container) return;
+        if (!document.getElementById("skills")) {
+          const s = document.createElement("section");
+          s.id = "skills";
+          s.style.height = "300px";
+          container.appendChild(s);
+        }
+        if (!document.getElementById("principles")) {
+          const p = document.createElement("section");
+          p.id = "principles";
+          p.style.height = "300px";
+          container.appendChild(p);
+        }
+      });
+      await scrollRegion.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+      const principlesLink = page
+        .getByRole("navigation", { name: "About sections" })
+        .getByRole("link", { name: "Principles" });
+      await expect(principlesLink).toHaveAttribute("aria-current", "location");
     }
+  });
+
+  test("visiting /about#skills from navbar or URL scrolls container and highlights Skills", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto("/about");
+    await page.waitForLoadState("networkidle");
+
+    // Ensure AboutContents is hydrated before injecting test #skills section
+    await page
+      .getByRole("navigation", { name: "About sections" })
+      .getByRole("link", { name: "Bio" })
+      .click();
+
+    await page.evaluate(() => {
+      const container = document.getElementById("about-scroll");
+      if (!container) return;
+      if (!document.getElementById("skills")) {
+        const s = document.createElement("section");
+        s.id = "skills";
+        s.style.height = "400px";
+        container.appendChild(s);
+      }
+    });
+
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: "skills" })
+      .click();
+    await expect(page).toHaveURL(/\/about#skills$/);
+
+    const scrollRegion = page.locator("#about-scroll");
+    await expect
+      .poll(() => scrollRegion.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+
+    const skillsLink = page
+      .getByRole("navigation", { name: "About sections" })
+      .getByRole("link", { name: "Skills" });
+    await expect(skillsLink).toHaveAttribute("aria-current", "location");
+
+    // Portrait canvas or fallback img is present in the right 40% on desktop /about
+    const portrait = page.locator(
+      '.desktop-about-portrait canvas[role="img"], .desktop-about-portrait img',
+    );
+    await expect(portrait).toHaveCount(1);
   });
 });

@@ -57,6 +57,7 @@
 - The active Contents item uses `--fill` / `--fill-fg` (horizontal `interactive-fill`
   wipe) and `aria-current="location"`; it updates when a section link is selected.
 - Clicking a Contents item scrolls only the About scroll container (on desktop fixed layout) to that section's top; clicking `Bio` always scrolls to `scrollTop = 0`. Repeated clicks behave consistently.
+- Visiting `/about#skills` or `/about#principles` (including from the navbar) scrolls the inner container to that section and highlights it in Contents; manual scrolling updates the Contents highlight to match the section at the top.
 - Below 768 px the sidebar wraps above the content and the grid becomes one column.
 - Skills bars are in `ProficiencyBar` below.
 

@@ -22,7 +22,7 @@ export function Skills({ technicalSkills, softSkills }: SkillsProps) {
       <h2 id="skills-heading" className="sr-only">
         Skills and principles
       </h2>
-      <div className="grid gap-10 sm:grid-cols-2">
+      <div className="grid max-w-[62ch] gap-8">
         {visibleTechnical.length > 0 ? (
           <div>
             <h3 className="m-0 text-[0.75rem] font-normal text-muted">

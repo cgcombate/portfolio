@@ -21,13 +21,19 @@
    - Updated `src/components/project-keys.tsx` to call `scrollIntoView({ block: "nearest" })` on keyboard movement.
    - Updated `docs/INTERACTION.md`, `docs/QA_SECURITY_PLAYWRIGHT.md`, `tests/e2e/desktop-layout.spec.ts`, and `docs/qa/desktop-layout.md`.
 
+4. **Desktop `/about` polish, hairline removal, & 3D dot-particle portrait (this commit)**:
+   - Constrained `#about-scroll` to `min(100%, calc(62ch + 24px))` with `padding-right: 24px` so the scrollbar sits beside the Bio text, and stacked `Skills` (`./stack` and `./principles`) within the same `62ch` width (`src/app/globals.css`, `src/components/skills.tsx`).
+   - Updated `src/components/about-contents.tsx` for `/about#skills` and `/about#principles` hash navigation (including from the navbar) and scrollspy tracking on manual scroll.
+   - Removed the hairline under the navbar and in the project table (header and rows) on desktop (`>= 1024x600`) while keeping row hover and focus fills (`src/app/globals.css`, `docs/DESIGN_SYSTEM.md`).
+   - Added lazy-loaded raw WebGL dot-particle 3D portrait (`src/components/portrait-loader.tsx`, `src/components/portrait-canvas.tsx`) in the right 40% of `/about` from `public/portrait/portrait.png` and `depth.png` (theme-colored dots, demand-driven rAF, static under `prefers-reduced-motion`, paused when hidden, `<img>` fallback if WebGL fails). Documented as an approved exception in `docs/DESIGN_SYSTEM.md`.
+
 ## Verification & first-load JS
-- `npm run verify`: **PASS** (`lint`, `typecheck`, `check:content`, `build`, `test:e2e` — **90 passed** across Chromium, Firefox, WebKit).
+- `npm run verify`: **PASS** (`lint`, `typecheck`, `check:content`, `build`, `test:e2e` — **93 passed** across Chromium, Firefox, WebKit).
 - First-load JS (gzipped, budget `180 kB` / `184,320 B`):
-  - `/`: **177.07 kB** (`181,315 B`)
-  - `/about`: **176.79 kB** (`181,028 B`)
-  - `/work/cyberguard-sme`: **177.14 kB** (`181,393 B`)
-- Playwright MCP gate: **PASS** at `1920x1080`, `1366x768`, `1024x768`, and `1280x500` (charcoal & paper), zero console/network errors.
+  - `/`: **177.33 kB** (`181,584 B`)
+  - `/about`: **179.33 kB** (`183,630 B`)
+  - `/work/cyberguard-sme`: **177.40 kB** (`181,662 B`)
+- Playwright MCP gate: **PASS** at `1920x1080` and `1366x768` (charcoal & paper), zero console/network errors.
 
 ## Open / pending
 - **Mobile redesign pending**: `375x812` mobile check was skipped per owner override; existing small-screen styles and tests were preserved.

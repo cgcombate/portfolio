@@ -40,7 +40,8 @@ passes 3:1 on `--bg`.
   may be uppercase.
 
 ## Hairlines
-- Exactly 1px, `solid var(--rule)`. They separate rows and sections, never box content.
+- On small screens: 1px `solid var(--rule)` hairlines separate rows and sections, never box content.
+- On desktop (`>= 1024px` wide AND `>= 600px` tall): the line under the navbar and the lines in the project table (header and rows) are omitted; row hover and focus fills remain.
 - No double rules where two sections meet. No shadows. Square corners.
 
 ## Layout
@@ -120,6 +121,7 @@ All hover motion runs only in response to the visitor and animates only `transfo
 Any of these fails review:
 - Green-on-black, CRT scanlines, glow, typewriter intros, fake boot logs or shell prompts to type into
 - Hero banners, decorative illustrations, avatar blobs, particle or grid backgrounds
+  - **Approved exception**: On desktop `/about` (`>= 1024px` wide AND `>= 600px` tall), the right 40% pane renders a lazy-loaded raw WebGL dot-particle 3D portrait from `public/portrait/portrait.png` and `depth.png` using `--fg`/`--bg` theme colors (static under `prefers-reduced-motion: reduce`, paused when hidden, still `<img>` fallback if WebGL fails).
 - Gradients, glassmorphism, soft shadows, pill badges, rounded card grids, UI kits
 - Emoji as icons, arrows appended to links, "A · B · C" meta strings
 - Scroll-triggered fade-ins, staggered entrances, parallax, custom cursors, scroll hijacking

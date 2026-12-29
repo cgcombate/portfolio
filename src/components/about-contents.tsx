@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 
 const SECTIONS = [
   { id: "bio", label: "Bio" },
@@ -10,9 +10,141 @@ const SECTIONS = [
 
 type SectionId = (typeof SECTIONS)[number]["id"];
 
-/** Left Contents sidebar for /about; scrolls only the About container on desktop fixed layout. */
+function isSectionId(value: string): value is SectionId {
+  return value === "bio" || value === "skills" || value === "principles";
+}
+
+/** Left Contents sidebar for /about; syncs with URL hash and container scroll position. */
 export function AboutContents() {
   const [activeId, setActiveId] = useState<SectionId>("bio");
+
+  const scrollToSection = useCallback(
+    (id: SectionId, behavior: ScrollBehavior) => {
+      const container = document.getElementById("about-scroll");
+      const target = document.getElementById(id);
+      if (!container || !target) return false;
+
+      const isScrollable = container.scrollHeight > container.clientHeight;
+      if (!isScrollable) {
+        target.scrollIntoView({ behavior, block: "start" });
+        return true;
+      }
+
+      if (id === "bio") {
+        container.scrollTo({ top: 0, behavior });
+        return true;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const top = Math.max(
+        0,
+        container.scrollTop + (targetRect.top - containerRect.top),
+      );
+      container.scrollTo({ top, behavior });
+      return true;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash.replace(/^#/, "");
+      if (isSectionId(hash) && document.getElementById(hash)) {
+        setActiveId(hash);
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        scrollToSection(hash, reduced ? "auto" : "smooth");
+        window.history.replaceState(null, "", `#${hash}`);
+      }
+    };
+
+    const onDocClick = (event: globalThis.MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest<HTMLAnchorElement>('a[href^="/about#"]');
+      if (!anchor) return;
+      const hash = anchor.getAttribute("href")?.split("#")[1] ?? "";
+      if (
+        window.location.pathname === "/about" &&
+        isSectionId(hash) &&
+        document.getElementById(hash)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        setActiveId(hash);
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        scrollToSection(hash, reduced ? "auto" : "smooth");
+        window.history.replaceState(null, "", `/about#${hash}`);
+      }
+    };
+
+    // Wait a frame so layout/scrollHeight is settled on initial route entry.
+    const raf = window.requestAnimationFrame(syncFromHash);
+    window.addEventListener("hashchange", syncFromHash);
+    window.addEventListener("popstate", syncFromHash);
+    document.addEventListener("click", onDocClick, true);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("hashchange", syncFromHash);
+      window.removeEventListener("popstate", syncFromHash);
+      document.removeEventListener("click", onDocClick, true);
+    };
+  }, [scrollToSection]);
+
+  useEffect(() => {
+    const container = document.getElementById("about-scroll");
+    if (!container) return;
+
+    let raf = 0;
+    const updateActiveFromScroll = () => {
+      raf = 0;
+      if (container.scrollHeight <= container.clientHeight) return;
+
+      if (container.scrollTop <= 8) {
+        setActiveId("bio");
+        return;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const atBottom =
+        container.scrollTop + container.clientHeight >=
+        container.scrollHeight - 4;
+
+      const present = SECTIONS.map((s) => ({
+        id: s.id,
+        el: document.getElementById(s.id),
+      })).filter((x): x is { id: SectionId; el: HTMLElement } => x.el !== null);
+
+      if (present.length === 0) return;
+      if (atBottom) {
+        setActiveId(present[present.length - 1]!.id);
+        return;
+      }
+
+      let current: SectionId = present[0]!.id;
+      for (const item of present) {
+        const top = item.el.getBoundingClientRect().top - containerRect.top;
+        if (top <= 48) {
+          current = item.id;
+        }
+      }
+      setActiveId(current);
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateActiveFromScroll);
+    };
+
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      container.removeEventListener("scroll", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
 
   function handleSelect(event: MouseEvent<HTMLAnchorElement>, id: SectionId) {
     setActiveId(id);
@@ -20,24 +152,14 @@ export function AboutContents() {
     const target = document.getElementById(id);
     if (!container || !target) return;
 
-    const isScrollable = container.scrollHeight > container.clientHeight;
-    if (!isScrollable) return;
+    if (container.scrollHeight <= container.clientHeight) return;
 
     event.preventDefault();
-    const reducedMotion = window.matchMedia(
+    const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const behavior: ScrollBehavior = reducedMotion ? "auto" : "smooth";
-
-    if (id === "bio") {
-      container.scrollTo({ top: 0, behavior });
-      return;
-    }
-
-    const containerRect = container.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-    const top = Math.max(0, container.scrollTop + (targetRect.top - containerRect.top));
-    container.scrollTo({ top, behavior });
+    scrollToSection(id, reduced ? "auto" : "smooth");
+    window.history.replaceState(null, "", `#${id}`);
   }
 
   return (
