@@ -33,13 +33,13 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex min-h-dvh flex-col">
+      <body className="desktop-shell flex min-h-dvh flex-col">
         <a href="#main" tabIndex={0} className="skip-link">
           Skip to main content
         </a>
         <StatusBar handle={portfolio.hero.handle} email={portfolio.contact.email} />
-        <div className="flex-1">{children}</div>
-        <footer className="site-container pb-6 pt-8">
+        <div className="desktop-main min-h-0 flex-1">{children}</div>
+        <footer className="site-container desktop-footer pb-6 pt-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule pt-3 text-[0.75rem] text-muted">
             {portfolio.contact.links.map((link) => (
               <a

@@ -14,11 +14,10 @@ Automated browsers: Chromium, Firefox, WebKit.
 Mark items not built yet as "n/a (task N)". Never mark them passed.
 
 - [ ] `npm run build` and `npm run verify` exit 0
-- [ ] Screenshots at 1440x900, 768x1024, 375x812, charcoal and paper, for `/` and the
-      task's route(s) (`/work/[slug]`, `/about`)
+- [ ] Screenshots at 1920x1080, 1366x768, 1024x768, and 1280x500, charcoal and paper, for `/`, `/work/[slug]`, and `/about` (375x812 mobile check skipped while mobile redesign is pending)
 - [ ] No overflow at each width and theme:
       `document.documentElement.scrollWidth <= window.innerWidth`
-- [ ] 7-column grid alignment at 1440 px (status bar, footer, table columns)
+- [ ] Desktop fixed layout (`>= 1024x600`): no page scroll, 60/40 column stability on open/close, sticky table header, focusable scroll regions, About Contents scroll to top/section, no table overflow at 1024px
 - [ ] Zero console errors, warnings, hydration messages, and failed requests
 - [ ] No third-party requests
 - [ ] Keyboard only: skip link, arrows and `j`/`k`, `Home`/`End`, `Enter`, `Esc`,

@@ -74,6 +74,10 @@ test.describe("intro and project table", () => {
     // One tab stop: the first project link follows the theme toggle.
     await page.getByRole("button", { name: /Switch to .* theme/ }).focus();
     await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("region", { name: "Project list" }),
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(links.nth(0)).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(links.nth(1)).not.toBeFocused();

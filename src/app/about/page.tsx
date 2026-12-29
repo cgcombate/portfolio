@@ -2,24 +2,36 @@ import type { Metadata } from "next";
 import { AboutContents } from "@/components/about-contents";
 import { Skills } from "@/components/skills";
 import { portfolio } from "@/data/portfolio";
-import { isTodo, visibleItems } from "@/lib/content";
-
-const aboutText = isTodo(portfolio.hero.about) ? null : portfolio.hero.about;
-const visibleTechnical = visibleItems(portfolio.technicalSkills, (s) => s.name);
-const visibleSoft = visibleItems(portfolio.softSkills, (s) => s.principle);
-const hasSkills = visibleTechnical.length > 0 || visibleSoft.length > 0;
+import { isTodo } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: `About — ${portfolio.hero.name}`,
-  description: aboutText ?? portfolio.hero.intro,
+  description: isTodo(portfolio.hero.about)
+    ? portfolio.hero.intro
+    : portfolio.hero.about,
 };
 
 export default function AboutPage() {
-return (
-    <main id="main" tabIndex={-1} className="split-container py-8">
-      <div className="grid gap-10 md:grid-cols-[200px_minmax(0,1fr)] md:items-start">
+  const aboutText = isTodo(portfolio.hero.about) ? null : portfolio.hero.about;
+  const hasSkills =
+    portfolio.technicalSkills.some((s) => !isTodo(s.name)) ||
+    portfolio.softSkills.some((s) => !isTodo(s.principle));
+
+  return (
+    <main
+      id="main"
+      tabIndex={-1}
+      className="site-container desktop-pane-left py-8"
+    >
+      <div className="desktop-about-grid grid min-h-0 flex-1 gap-10 md:grid-cols-[200px_minmax(0,1fr)] md:items-start">
         <AboutContents />
-        <div className="min-w-0">
+        <div
+          id="about-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="About content"
+          className="desktop-scroll-content min-w-0"
+        >
           <section id="bio" aria-labelledby="bio-heading" className="pb-8">
             <h1
               id="bio-heading"
@@ -32,11 +44,10 @@ return (
                 {aboutText}
               </p>
             ) : (
-              <p className="mt-3 max-w-[62ch] text-[0.8125rem] leading-[1.65] text-muted">
+              <p className="mt-3 max-w-[62ch] text-[0.8125rem] leading-[1.65] text-fg">
                 {portfolio.hero.intro}
               </p>
             )}
-
           </section>
 
           {hasSkills ? (

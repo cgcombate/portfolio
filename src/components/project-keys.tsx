@@ -71,7 +71,9 @@ export function ProjectKeys() {
 
       event.preventDefault();
       const targetIndex = setTabStop(next);
-      links[targetIndex]?.focus();
+      const nextLink = links[targetIndex];
+      nextLink?.focus();
+      nextLink?.closest("tr")?.scrollIntoView({ block: "nearest" });
     }
 
     table.addEventListener("focusin", onFocusIn);

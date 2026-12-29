@@ -42,15 +42,17 @@ export default async function WorkPage({ params }: WorkPageProps) {
     <main
       id="main"
       tabIndex={-1}
-      className="split-container grid gap-10 md:grid-cols-2 md:items-start"
+      className="desktop-pane-split split-container grid gap-10 md:grid-cols-2 md:items-start lg:px-0 lg:gap-0"
     >
-      <div className="hidden min-w-0 md:block">
+      <div className="site-container desktop-work-left hidden min-w-0 md:block">
         <Intro hero={portfolio.hero} />
         <ProjectIndex projects={visibleProjects} activeSlug={project.slug} />
       </div>
       <aside
+        role="region"
         aria-label={project.title}
-        className="min-w-0 py-6 md:sticky md:top-14 md:border-l md:border-rule md:pl-8"
+        tabIndex={0}
+        className="desktop-work-right min-w-0 py-6 md:sticky md:top-14 md:border-l md:border-rule md:pl-8 lg:static lg:px-8"
       >
         <EscapeToHome />
         <CaseStudy project={project} />

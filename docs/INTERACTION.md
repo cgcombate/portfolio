@@ -43,11 +43,20 @@
 - Nav and footer link hovers use the `.slot-link` vertical roll (280 ms, `transform`
   only, clone in `--accent`).
 
+## Desktop fixed layout (`>= 1024px` wide AND `>= 600px` tall)
+- App shell is `100dvh` tall (`overflow: hidden` on `body`); the page itself does not scroll.
+- Header, content, and footer sit in a 60% left column (`minmax(0, 3fr)`); the right 40% (`minmax(0, 2fr)`) is reserved for the case study on `/work/[slug]` and stays empty otherwise.
+- Opening or closing a project does not move or resize the left column.
+- Only these regions scroll: project rows (with sticky `thead`), `/about` content (`Bio`, `Skills`, `Principles`), and the right case study panel. Each scroll region is keyboard-focusable (`tabIndex={0}`) with a visible `:focus-visible` outline.
+- Keyboard project movement (`↑↓`/`j`/`k`/`Home`/`End`) keeps the focused row in view.
+- Smaller or shorter viewports (including `1280x500` and 200% zoom) fall back to normal page scrolling.
+
 ## `/about`
 - Dedicated route with `Bio`, `Skills`, and `Principles` in one content column and a
   left `Contents` sidebar from 768 px (`Bio`, `Skills`, `Principles` links).
 - The active Contents item uses `--fill` / `--fill-fg` (horizontal `interactive-fill`
   wipe) and `aria-current="location"`; it updates when a section link is selected.
+- Clicking a Contents item scrolls only the About scroll container (on desktop fixed layout) to that section's top; clicking `Bio` always scrolls to `scrollTop = 0`. Repeated clicks behave consistently.
 - Below 768 px the sidebar wraps above the content and the grid becomes one column.
 - Skills bars are in `ProficiencyBar` below.
 
