@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 
 const SECTIONS = [
   { id: "bio", label: "Bio" },
@@ -17,6 +17,9 @@ function isSectionId(value: string): value is SectionId {
 /** Left Contents sidebar for /about; syncs with URL hash and container scroll position. */
 export function AboutContents() {
   const [activeId, setActiveId] = useState<SectionId>("bio");
+  // Keep a clicked/hash-selected section highlighted while its scroll lands,
+  // even when the scroll clamps at the container bottom.
+  const scrollLock = useRef<{ top: number; reached: boolean } | null>(null);
 
   const scrollToSection = useCallback(
     (id: SectionId, behavior: ScrollBehavior) => {
@@ -26,21 +29,28 @@ export function AboutContents() {
 
       const isScrollable = container.scrollHeight > container.clientHeight;
       if (!isScrollable) {
+        scrollLock.current = null;
         target.scrollIntoView({ behavior, block: "start" });
         return true;
       }
 
-      if (id === "bio") {
-        container.scrollTo({ top: 0, behavior });
-        return true;
+      let top = 0;
+      if (id !== "bio") {
+        const containerRect = container.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        top = Math.max(
+          0,
+          container.scrollTop + (targetRect.top - containerRect.top),
+        );
       }
-
-      const containerRect = container.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
-      const top = Math.max(
-        0,
-        container.scrollTop + (targetRect.top - containerRect.top),
+      top = Math.min(
+        top,
+        Math.max(0, container.scrollHeight - container.clientHeight),
       );
+      scrollLock.current = {
+        top,
+        reached: Math.abs(container.scrollTop - top) <= 4,
+      };
       container.scrollTo({ top, behavior });
       return true;
     },
@@ -104,6 +114,16 @@ export function AboutContents() {
       raf = 0;
       if (container.scrollHeight <= container.clientHeight) return;
 
+      const lock = scrollLock.current;
+      if (lock) {
+        if (Math.abs(container.scrollTop - lock.top) <= 4) {
+          lock.reached = true;
+          return;
+        }
+        if (!lock.reached) return;
+        scrollLock.current = null;
+      }
+
       if (container.scrollTop <= 8) {
         setActiveId("bio");
         return;
@@ -138,10 +158,20 @@ export function AboutContents() {
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(updateActiveFromScroll);
     };
+    // User-driven input releases any click/hash lock immediately.
+    const unlock = () => {
+      scrollLock.current = null;
+    };
 
     container.addEventListener("scroll", onScroll, { passive: true });
+    container.addEventListener("wheel", unlock, { passive: true });
+    container.addEventListener("touchstart", unlock, { passive: true });
+    container.addEventListener("keydown", unlock);
     return () => {
       container.removeEventListener("scroll", onScroll);
+      container.removeEventListener("wheel", unlock);
+      container.removeEventListener("touchstart", unlock);
+      container.removeEventListener("keydown", unlock);
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, []);

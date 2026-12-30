@@ -72,6 +72,102 @@ test.describe("desktop fixed 60/40 layout (>= 1024x600)", () => {
     });
   }
 
+  for (const vp of [
+    { width: 1920, height: 1080 },
+    { width: 1366, height: 768 },
+    { width: 1024, height: 768 },
+  ]) {
+    test(`About portrait fills from the text column right edge to the viewport right edge at ${vp.width}x${vp.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(vp);
+      await page.goto("/about");
+      await page.waitForLoadState("networkidle");
+
+      const measure = () =>
+        page.evaluate(() => {
+          const main = document.querySelector("#main")!.getBoundingClientRect();
+          const header = document.querySelector("header")!.getBoundingClientRect();
+          const footer = document.querySelector("footer")!.getBoundingClientRect();
+          const scroll = document.getElementById("about-scroll")!.getBoundingClientRect();
+          const portrait = document.querySelector(".desktop-about-portrait")!.getBoundingClientRect();
+          const canvas = document.querySelector("figure canvas")?.getBoundingClientRect() ?? null;
+          const overlaps = [...document.querySelectorAll("a, button")].filter((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.width === 0 || r.height === 0) return false;
+            return !(
+              r.right <= portrait.left ||
+              r.left >= portrait.right ||
+              r.bottom <= portrait.top ||
+              r.top >= portrait.bottom
+            );
+          }).length;
+          return {
+            leftGap: portrait.left - scroll.right,
+            rightGap: window.innerWidth - portrait.right,
+            topGap: portrait.top - main.top,
+            bottomGap: main.bottom - portrait.bottom,
+            scrollOverlap: portrait.left < scroll.right - 0.5,
+            scrollLeft: scroll.left,
+            scrollWidth: scroll.width,
+            overlaps,
+            canvasFills:
+              !canvas ||
+              (Math.abs(canvas.left - portrait.left) < 1 &&
+                Math.abs(canvas.right - portrait.right) < 1 &&
+                Math.abs(canvas.top - portrait.top) < 1 &&
+                Math.abs(canvas.bottom - portrait.bottom) < 1),
+            headerPct: header.width / window.innerWidth,
+            footerPct: footer.width / window.innerWidth,
+            overflow: document.documentElement.scrollWidth > window.innerWidth,
+          };
+        });
+
+      const initial = await measure();
+      await expect
+        .poll(async () => {
+          const m = await measure();
+          return Math.abs(m.leftGap) < 1 && Math.abs(m.rightGap) < 1;
+        })
+        .toBe(true);
+      const m = await measure();
+      expect(Math.abs(m.leftGap)).toBeLessThan(1);
+      expect(Math.abs(m.rightGap)).toBeLessThan(1);
+      expect(Math.abs(m.topGap)).toBeLessThan(1);
+      expect(Math.abs(m.bottomGap)).toBeLessThan(1);
+      expect(m.scrollOverlap).toBe(false);
+      expect(m.scrollLeft).toBe(initial.scrollLeft);
+      expect(m.scrollWidth).toBe(initial.scrollWidth);
+      expect(m.scrollWidth).toBeLessThanOrEqual(508.5);
+      expect(m.overlaps).toBe(0);
+      expect(m.canvasFills).toBe(true);
+      expect(Math.abs(m.headerPct - 0.6)).toBeLessThan(0.01);
+      expect(Math.abs(m.footerPct - 0.6)).toBeLessThan(0.01);
+      expect(m.overflow).toBe(false);
+
+      // Portrait follows the window when resized without reloading.
+      const resized = {
+        width: vp.width === 1024 ? 1366 : 1024,
+        height: vp.height,
+      };
+      await page.setViewportSize(resized);
+      await expect
+        .poll(async () => {
+          const r = await measure();
+          return (
+            Math.abs(r.leftGap) < 1 &&
+            Math.abs(r.rightGap) < 1 &&
+            Math.abs(r.topGap) < 1 &&
+            Math.abs(r.bottomGap) < 1 &&
+            Math.abs(r.headerPct - 0.6) < 0.01 &&
+            r.overlaps === 0 &&
+            r.canvasFills
+          );
+        })
+        .toBe(true);
+    });
+  }
+
   test("falls back to normal page scroll on shorter screens (1280x500)", async ({
     page,
   }) => {

@@ -289,6 +289,20 @@ button {
     height: 100%;
     overflow: hidden;
   }
+  .desktop-about-split {
+    position: relative;
+  }
+  /* Span from the About text column's right edge to the viewport right edge, between header and footer. */
+  .desktop-pane-split.desktop-about-split > .desktop-about-portrait {
+    grid-column: auto;
+    grid-row: auto;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: min(calc(60% - 32px), calc(276px + 62ch));
+    overflow: hidden;
+  }
   body.desktop-shell {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

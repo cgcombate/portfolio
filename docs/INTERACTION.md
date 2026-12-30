@@ -66,7 +66,12 @@
 - Skills bars are in `ProficiencyBar` below.
 
 ## Dot portrait (`/about`, desktop)
-- The right 40% pane lazy-loads a raw WebGL dot-particle portrait from
+- On `/about` only, the portrait pane spans from the right edge of the About text
+  column to the viewport right edge between the header and footer, so the text column
+  width, header, and footer stay unchanged. It resizes with the window without
+  stretching or cropping the portrait, and the canvas does not cover links or the
+  scrollbar.
+- The portrait pane lazy-loads a raw WebGL dot-particle portrait from
   `public/portrait/portrait.png` and `depth.png` only at
   `(min-width: 1024px) and (min-height: 600px)`.
 - Moving the pointer scatters only dots within a small radius of the pointer using
@@ -77,7 +82,9 @@
 - The portrait renders only while motion is settling and stops its animation loop when
   idle; it pauses while the tab is hidden and resumes if motion is still pending.
 - Dot and background colors come from the `--fg` and `--bg` theme tokens and re-read when
-  the theme changes.
+  the theme changes. Lightness is theme-aware: charcoal keeps brighter dots; paper uses
+  dark ink dots, stronger and slightly larger in darker photo areas, with bright areas
+  keeping at least ~35% strength so the face and shirt outline stay visible.
 - Under `prefers-reduced-motion: reduce`, pointer movement produces no scatter and no
   turn.
 - On `webglcontextlost` the canvas calls `preventDefault()` and shows the `<img>` fallback

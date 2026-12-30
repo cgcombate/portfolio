@@ -4,7 +4,7 @@
   - Fixed `100dvh` 60/40 shell, scroll regions, sticky table header, no lines under navbar or project table.
   - `/about` scroll container constrained to `calc(62ch + 24px)` beside Bio text (and Skills/Principles).
   - `/about#skills` and `/about#principles` hash navigation + scrollspy sync with `Contents`.
-  - Lazy-loaded raw WebGL dot-particle 3D portrait in right 40% of `/about` (`public/portrait/portrait.png` + `depth.png`).
+  - Lazy-loaded raw WebGL dot-particle 3D portrait on `/about` (`public/portrait/portrait.png` + `depth.png`); later widened to span from the About text column's right edge to the viewport right edge between header and footer (see `docs/qa/portrait-reveal.md`).
   - Mobile (`375x812`) skipped per owner override (mobile redesign pending).
 - **Date**: 2026-12-29
 - **Commit**: pending (committed with this evidence)

@@ -19,7 +19,11 @@ export default function AboutPage() {
     portfolio.softSkills.some((s) => !isTodo(s.principle));
 
   return (
-    <main id="main" tabIndex={-1} className="desktop-pane-split">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="desktop-pane-split desktop-about-split"
+    >
       <div className="site-container desktop-work-left min-w-0 py-8">
         <div className="desktop-about-grid grid min-h-0 flex-1 gap-10 md:grid-cols-[200px_minmax(0,1fr)] md:items-start">
           <AboutContents />

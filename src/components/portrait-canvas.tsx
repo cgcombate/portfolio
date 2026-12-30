@@ -22,6 +22,7 @@ const VERTEX_SHADER = `
   uniform float uPointerActive;
   uniform float uPointSize;
   uniform float uAspect;
+  uniform mediump vec3 uBg;
   varying float vShade;
   varying float vEdge;
 
@@ -53,7 +54,10 @@ const VERTEX_SHADER = `
     screenPos += aRandom * (SCATTER_AMOUNT * falloff * uPointerActive);
 
     gl_Position = vec4(screenPos.x / uAspect, screenPos.y, rx.z * 0.22, 1.0);
-    gl_PointSize = uPointSize * perspective * (0.45 + aShade * 0.75);
+    // Charcoal: brighter photo areas are larger. Paper: darker areas are slightly larger.
+    float light = step(0.5, dot(uBg, vec3(0.3333)));
+    float sizeFactor = mix(0.45 + aShade * 0.75, 1.15 - aShade * 0.35, light);
+    gl_PointSize = uPointSize * perspective * sizeFactor;
     vShade = aShade;
     vEdge = aEdge;
   }
@@ -62,15 +66,19 @@ const VERTEX_SHADER = `
 const FRAGMENT_SHADER = `
   precision mediump float;
   uniform vec3 uColor;
-  uniform vec3 uBg;
+  uniform mediump vec3 uBg;
   varying float vShade;
   varying float vEdge;
 
   void main() {
     vec2 c = gl_PointCoord - vec2(0.5);
     if (dot(c, c) > 0.25) discard;
-    float contrast = pow(clamp(vShade, 0.0, 1.0), 0.85);
-    vec3 col = mix(uBg, uColor, 0.16 + contrast * 0.84);
+    float luma = clamp(vShade, 0.0, 1.0);
+    float light = step(0.5, dot(uBg, vec3(0.3333)));
+    // Charcoal: brighter dots. Paper: dark ink, stronger on dark photo areas and at least 35% on bright ones.
+    float dark = 0.22 + pow(luma, 0.78) * 0.78;
+    float ink = mix(0.35, 1.0, pow(1.0 - luma, 0.85));
+    vec3 col = mix(uBg, uColor, mix(dark, ink, light));
     float fade = clamp(vEdge, 0.0, 1.0);
     col = mix(col, uBg, fade);
     gl_FragColor = vec4(col, 0.95 * (1.0 - fade));

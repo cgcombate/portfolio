@@ -208,6 +208,8 @@ test.describe("dot portrait interaction", () => {
     expect(lightProbe.uniforms.uBg?.[0] ?? 0).toBeGreaterThan(0.9);
     expect(lightProbe.uniforms.uColor).not.toEqual(darkColor);
     expect(lightProbe.uniforms.uBg).not.toEqual(darkBg);
+    const lightShot = await canvas.screenshot();
+    expect(lightShot.equals(returned)).toBe(false);
   });
 
   test("recovers after webglcontextlost and rebuilds buffers on restore", async ({
