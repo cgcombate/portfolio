@@ -13,6 +13,8 @@ const SOUND_ITEM_SELECTOR = [
   "body > footer button",
   'nav[aria-label="About sections"] a',
   "tr.project-row",
+  "dialog a",
+  "dialog button",
 ].join(",");
 
 let audio: AudioContext | null = null;

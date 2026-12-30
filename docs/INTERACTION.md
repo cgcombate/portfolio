@@ -117,9 +117,9 @@
   that are skipped silently. Sound playback never delays navigation.
 
 ## Contact
-- The contact section was removed from the home page; contact is mailto in the navbar and `[copy email]` in the footer.
-- `[copy email]` changes to `[copied]` for 2s. If clipboard access fails, show the
-  address as selectable text.
+- The contact section was removed from the home page. Footer keeps `[copy email]`.
+- Navbar `contact` is a real `mailto:` link (`Portfolio inquiry` subject) so it works without JavaScript. On desktop (`>= 1024px` and `>= 600px`), a normal click opens a native `<dialog>` confirmation (`showModal()`): title "Send me an email?", shows the address, and offers `[default email app]` (mailto), `[gmail]`, `[outlook]` (web compose links, new tab, `noopener noreferrer`), `[copy email]`, `[cancel]`. `Esc`, `[cancel]`, and backdrop click close it; focus returns to `contact`. Ctrl/Meta/middle click keeps native link behavior.
+- `[copy email]` (footer or dialog) changes to `[copied]` for 2s. If clipboard access fails, show the address as selectable text.
 - The availability status line is shown under the intro.
 
 ## Proficiency bars

@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { ContactLink } from "./contact-link";
 import { ThemeToggle } from "./theme-toggle";
 import { UiSounds } from "./ui-sounds";
 
@@ -15,7 +16,6 @@ const NAV_ITEMS = [
 
 /** Top sticky status bar with directory handle, nav links, mail contact, and theme toggle. */
 export function StatusBar({ handle, email }: StatusBarProps) {
-  const mailto = `mailto:${email}?subject=${encodeURIComponent("Portfolio inquiry")}`;
   return (
     <header className="sticky top-0 z-30 bg-bg">
       <div className="site-container pt-3">
@@ -52,17 +52,7 @@ export function StatusBar({ handle, email }: StatusBarProps) {
                 </span>
               </Link>
             ))}
-            <a
-              href={mailto}
-              className="touch-target slot-link text-[0.75rem] text-muted no-underline"
-            >
-              <span className="slot-text">
-                <span className="slot-primary">contact</span>
-                <span className="slot-clone" aria-hidden="true">
-                  contact
-                </span>
-              </span>
-            </a>
+            <ContactLink email={email} />
             <div className="ml-1">
               <ThemeToggle />
               <UiSounds />
