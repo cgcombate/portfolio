@@ -1,11 +1,11 @@
-﻿# Interaction
+# Interaction
 
 ## Keyboard
 | Key | Where | Action |
 |---|---|---|
 | `Tab` / `Shift+Tab` | everywhere | normal focus order |
-| `↓` or `j` | project list focused | next row, stops at last |
-| `↑` or `k` | project list focused | previous row, stops at first |
+| `?` or `j` | project list focused | next row, stops at last |
+| `?` or `k` | project list focused | previous row, stops at first |
 | `Home` / `End` | project list focused | first / last row |
 | `Enter` | project link | open case study |
 | `Esc` | `/work/[slug]` | return to `/` |
@@ -15,7 +15,7 @@
 - The project list is one tab stop with JavaScript (roving tabindex: the focused row
   link has `tabindex="0"`, the rest `tabindex="-1"`). Server-rendered HTML has no
   `tabindex`, so without JavaScript every link remains tabbable.
-- A visible hint under the table reads: `↑↓ or j k to move, enter to open`. Hide on
+- A visible hint under the table reads: `?? or j k to move, enter to open`. Hide on
   touch devices (`pointer: coarse`).
 - First focusable element is a skip link to the current page's main content (`#main`).
 
@@ -52,7 +52,7 @@
 - Header, content, and footer sit in a 60% left column (`minmax(0, 3fr)`); the right 40% (`minmax(0, 2fr)`) is reserved for the case study on `/work/[slug]` and stays empty otherwise.
 - Opening or closing a project does not move or resize the left column.
 - Only these regions scroll: project rows (with sticky `thead`), `/about` content (`Bio`, `Skills`, `Principles`), and the right case study panel. Each scroll region is keyboard-focusable (`tabIndex={0}`) with a visible `:focus-visible` outline.
-- Keyboard project movement (`↑↓`/`j`/`k`/`Home`/`End`) keeps the focused row in view.
+- Keyboard project movement (`??`/`j`/`k`/`Home`/`End`) keeps the focused row in view.
 - Smaller or shorter viewports (including `1280x500` and 200% zoom) fall back to normal page scrolling.
 
 ## `/about`
@@ -104,22 +104,23 @@
   theme".
 - On desktop fixed layout (`>= 1024px` wide AND `>= 600px` tall), a `[sound on]` /
   `[sound off]` toggle sits beside the theme toggle and persists to `localStorage`
-  (`portfolio-sound`, wrapped in try/catch).
+  (`portfolio-sound`, wrapped in try/catch). Default is on.
 
 ## UI sounds (desktop only)
 - Enabled only at `(min-width: 1024px) and (min-height: 600px)`; hidden and inactive on
   mobile and short viewports.
 - Generated with the Web Audio API (no audio files or extra dependencies):
-  - Hover / keyboard focus / `↑↓` or `j`/`k` movement: soft ~40 ms triangle-wave tick
+  - Hover / keyboard focus / `??` or `j`/`k` movement: soft ~40 ms triangle-wave tick
     (`1320 Hz` to `880 Hz`), low gain.
   - Click: crisp ~80 ms 8-bit square-wave blip (`880 Hz` to `660 Hz`), low gain.
-- Plays only on navbar (`header a`, `header button`), footer (`footer a`,
-  `footer button`), `/about` `Contents` links (`nav[aria-label="About sections"] a`),
+- Plays only on navbar (`body > header a`, `body > header button`), footer (`body > footer a`,
+  `body > footer button`), `/about` `Contents` links (`nav[aria-label="About sections"] a`),
   and project rows (`tr.project-row`), never on body text or case-study body links.
 - Hover plays once on entering an item (not while moving inside it) and is throttled to
   at most once every 50 ms.
 - `AudioContext` is created/resumed only on the first click or key press; sounds before
   that are skipped silently. Sound playback never delays navigation.
+- The toggle click follows the same click-blip rule (turning sound off still plays the blip; turning sound on plays a blip after enabling).
 
 ## Contact
 - The contact section was removed from the home page; contact is mailto in the navbar and `[copy email]` in the footer.

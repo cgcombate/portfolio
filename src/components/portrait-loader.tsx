@@ -1,16 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
-
-const PortraitCanvas = dynamic(
-  () => import("./portrait-canvas").then((m) => m.PortraitCanvas),
-  { ssr: false },
-);
+import { useEffect, useState, type ComponentType } from "react";
 
 /** Lazy-loads the 3D dot-particle portrait only on desktop fixed layout (>= 1024x600). */
 export function PortraitLoader() {
   const [isDesktop, setIsDesktop] = useState(false);
+  const [Portrait, setPortrait] = useState<ComponentType | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px) and (min-height: 600px)");
@@ -20,6 +15,16 @@ export function PortraitLoader() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  if (!isDesktop) return null;
-  return <PortraitCanvas />;
+  useEffect(() => {
+    if (!isDesktop || Portrait) return;
+    let cancelled = false;
+    void import("./portrait-canvas").then((module) => {
+      if (!cancelled) setPortrait(() => module.PortraitCanvas);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDesktop, Portrait]);
+
+  return Portrait ? <Portrait /> : null;
 }

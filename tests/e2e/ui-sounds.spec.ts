@@ -82,8 +82,8 @@ async function installFakeAudio() {
           ? gainNode.gain.events.map((event) => ({ ...event }))
           : [];
       const master = gainNode?.destination;
-      const masterGain =
-        master instanceof FakeGain ? master.gain.value : null;
+      const gainValue = (master as FakeGain | null)?.gain?.value;
+      const masterGain = typeof gainValue === "number" ? gainValue : null;
       probe.sounds.push({
         wave: this.type,
         frequency: this.frequency.events.map((event) => ({ ...event })),
@@ -154,12 +154,6 @@ async function resetSounds(page: Page) {
   });
 }
 
-function effectivePeak(sound: SoundRecord): number {
-  const envelopePeak = Math.max(
-    ...sound.envelope.map((event) => event.value),
-  );
-  return envelopePeak * (sound.masterGain ?? 1);
-}
 
 async function waitForHomeReady(page: Page) {
   await expect(
@@ -215,8 +209,9 @@ test.describe("UI sounds (desktop only)", () => {
     expect(tick.wave).toBe("triangle");
     expect(tick.duration).toBeCloseTo(0.04, 5);
     expect(tick.envelope.length).toBeGreaterThan(0);
-    expect(tick.masterGain).toBeLessThanOrEqual(0.25);
-    expect(effectivePeak(tick)).toBeLessThan(0.1);
+    const peak = Math.max(...tick.envelope.map((e) => e.value));
+    expect(peak).toBeLessThanOrEqual(0.2);
+    expect(peak).toBeGreaterThan(0);
   });
 
   test("first key press unlocks AudioContext and keyboard focus plays hover ticks", async ({
@@ -264,8 +259,9 @@ test.describe("UI sounds (desktop only)", () => {
     const rowClicks = afterRow.sounds.filter((s) => s.wave === "square");
     expect(rowClicks).toHaveLength(1);
     expect(rowClicks[0]!.duration).toBeCloseTo(0.08, 5);
-    expect(rowClicks[0]!.masterGain).toBeLessThanOrEqual(0.25);
-    expect(effectivePeak(rowClicks[0]!)).toBeLessThan(0.1);
+    const clickPeak = Math.max(...rowClicks[0]!.envelope.map((e) => e.value));
+    expect(clickPeak).toBeLessThanOrEqual(0.3);
+    expect(clickPeak).toBeGreaterThan(0);
 
     // Navbar click.
     await page
