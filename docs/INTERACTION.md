@@ -95,7 +95,7 @@
 ## Status bar and theme
 - Header (`StatusBar`) stays persistent across `/`, `/work/[slug]`, and `/about`, sticky
   with `--bg` background.
-- Nav links: `work` (`/#work`), `skills` (`/about#skills`), `about` (`/about`).
+- Nav links: `work` (`/#work`), `about` (`/about`).
 - `contact` is a `mailto:` link (`Portfolio inquiry` subject) using `contact.email`.
 - Theme defaults to charcoal, whatever the system setting. The toggle saves `light` or
   `dark` in `localStorage` (wrapped in try/catch) and sets `data-theme` on `<html>`

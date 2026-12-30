@@ -39,7 +39,7 @@
 - Full `npm run verify` + final counts recorded after commit-time run (see final report).
 
 8. **Desktop contact confirmation dialog (this task, local commit pending)**:
-   - Navbar `contact` remains a real `mailto:` link (works without JS). On desktop (`>=1024px` and `>=600px`), normal click lazy-loads a native `<dialog>` (`showModal()`): "Send me an email?", address, `[default email app]` (mailto), `[gmail]` (`https://mail.google.com/mail/?view=cm&fs=1&to=...&su=...`), `[outlook]` (`https://outlook.office.com/mail/deeplink/compose?to=...&subject=...`), `[copy email]`, `[cancel]`. Esc/cancel/backdrop close and return focus to contact. Ctrl/Meta/middle click keeps native behavior.
+   - Navbar has `work`, `about`, and `contact` only. `contact` remains a real `mailto:` link (works without JS). On desktop (`>=1024px` and `>=600px`), normal click lazy-loads a native `<dialog>` (`showModal()`): "Send me an email?", address, `[default email app]` (mailto), `[gmail]` (`https://mail.google.com/mail/?view=cm&fs=1&to=...&su=...`), `[outlook]` (`https://outlook.office.com/mail/deeplink/compose?to=...&subject=...`), `[copy email]`, `[cancel]`. Esc/cancel/backdrop close and return focus to contact. Ctrl/Meta/middle click keeps native behavior.
    - Dialog code is lazy-imported on first desktop click (`src/components/contact-link.tsx` + `src/components/contact-dialog.tsx`).
 
 ## Open / pending

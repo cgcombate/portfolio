@@ -283,7 +283,7 @@ test.describe("desktop fixed 60/40 layout (>= 1024x600)", () => {
     }
   });
 
-  test("visiting /about#skills from navbar or URL scrolls container and highlights Skills", async ({
+  test("visiting /about#skills from URL scrolls container and highlights Skills", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
@@ -305,12 +305,8 @@ test.describe("desktop fixed 60/40 layout (>= 1024x600)", () => {
         s.style.height = "400px";
         container.appendChild(s);
       }
+      window.location.hash = "skills";
     });
-
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "skills" })
-      .click();
     await expect(page).toHaveURL(/\/about#skills$/);
 
     const scrollRegion = page.locator("#about-scroll");
