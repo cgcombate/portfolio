@@ -23,12 +23,12 @@
    - Pointer-radius scatter, theme redraw on toggle, row reveal on client navigation back to `/`.
 6. **Portrait paper-theme ink & wider `/about` desktop layout (`8c53a4f`)**:
    - Paper theme dark ink dots, wider `/about` portrait pane, About scrollspy lock, schema limit `3000 -> 6000`.
-7. **Desktop UI sounds (this task, local commit pending)**:
+7. **Desktop UI sounds**:
    - Web Audio API only (no files/deps): hover/focus/j-k/arrow movement = ~40ms triangle tick (`1320->880Hz`), click = ~80ms square blip (`880->660Hz`), low master gain (`0.25`).
+   - Always on (no toggle, no saved setting), active only on desktop (`>=1024px` and `>=600px`); inactive on mobile/short viewports.
    - Plays only on navbar/footer/Contents/project rows (`body > header a|button`, `body > footer a|button`, `nav[aria-label="About sections"] a`, `tr.project-row`), never body text/case-study body.
    - Hover plays once per item entry, throttled to 50ms; keyboard focus/movement ticks too. AudioContext created/resumed only on first click/key press; silent before unlock. No navigation delay.
-   - Header toggle `[sound on]` / `[sound off]` (desktop only, default on) persists to `localStorage` key `portfolio-sound` (`on`/`off`), wrapped in try/catch.
-   - `src/components/sound-toggle.tsx` attaches delegated listeners only on desktop (`>=1024px` and `>=600px`); `src/lib/ui-sounds.ts` owns synthesis/state.
+   - `src/components/ui-sounds.tsx` mounts desktop-only listener attachment; `src/lib/ui-sounds.ts` owns synthesis.
    - `src/components/portrait-loader.tsx` switched from `next/dynamic` to native lazy `import()` to keep first-load JS under budget.
 
 ## Verification & first-load JS

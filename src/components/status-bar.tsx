@@ -1,6 +1,6 @@
 ﻿import Link from "next/link";
-import { SoundToggle } from "./sound-toggle";
 import { ThemeToggle } from "./theme-toggle";
+import { UiSounds } from "./ui-sounds";
 
 interface StatusBarProps {
   handle: string;
@@ -63,9 +63,9 @@ export function StatusBar({ handle, email }: StatusBarProps) {
                 </span>
               </span>
             </a>
-            <div className="ml-1 flex items-center gap-3">
+            <div className="ml-1">
               <ThemeToggle />
-              <SoundToggle />
+              <UiSounds />
             </div>
           </nav>
         </div>

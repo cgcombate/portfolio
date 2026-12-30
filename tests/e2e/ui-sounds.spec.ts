@@ -442,79 +442,7 @@ test.describe("UI sounds (desktop only)", () => {
     expect(probe.sounds).toEqual([]);
   });
 
-  test("sound toggle mutes, persists across reload, and keyboard reactivation plays a blip", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
-    await waitForHomeReady(page);
-
-    const toggleOn = page.getByRole("button", { name: "[sound on]", exact: true });
-    await expect(toggleOn).toBeVisible();
-
-    // Turning sound off plays the click blip while still enabled.
-    await toggleOn.click();
-    const toggleOff = page.getByRole("button", {
-      name: "[sound off]",
-      exact: true,
-    });
-    await expect(toggleOff).toBeVisible();
-    await expect
-      .poll(async () => (await readProbe(page)).sounds.filter((s) => s.wave === "square").length)
-      .toBe(1);
-    expect(await page.evaluate(() => localStorage.getItem("portfolio-sound"))).toBe(
-      "off",
-    );
-
-    // Muted: no hover tick or click blip.
-    await resetSounds(page);
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "work", exact: true })
-      .hover();
-    await page.getByRole("button", { name: "[copy email]" }).click();
-    await page.waitForTimeout(80);
-    expect((await readProbe(page)).sounds).toEqual([]);
-
-    // Persists muted after reload; no AudioContext on load.
-    await page.reload();
-    await waitForHomeReady(page);
-    const reloadedToggle = page.getByRole("button", {
-      name: "[sound off]",
-      exact: true,
-    });
-    await expect(reloadedToggle).toBeVisible();
-    expect((await readProbe(page)).contexts).toBe(0);
-    expect((await readProbe(page)).sounds).toEqual([]);
-
-    // Keyboard activation turns sound back on and plays a click blip.
-    await reloadedToggle.focus();
-    await page.keyboard.press("Enter");
-    await expect(
-      page.getByRole("button", { name: "[sound on]", exact: true }),
-    ).toBeVisible();
-    const probe = await readProbe(page);
-    expect(probe.contexts).toBe(1);
-    const clicks = probe.sounds.filter((sound) => sound.wave === "square");
-    expect(clicks).toHaveLength(1);
-    expect(clicks[0]!.duration).toBeCloseTo(0.08, 5);
-    expect(await page.evaluate(() => localStorage.getItem("portfolio-sound"))).toBe(
-      "on",
-    );
-
-    // Sounds work again after re-enabling.
-    await resetSounds(page);
-    await page.waitForTimeout(70);
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "about", exact: true })
-      .hover();
-    await expect
-      .poll(async () => (await readProbe(page)).sounds.length)
-      .toBe(1);
-  });
-
-  test("toggle is hidden and sounds stay off on mobile and short viewports", async ({
+  test("sounds stay off on mobile and short viewports (no desktop breakpoint)", async ({
     page,
   }) => {
     for (const viewport of [
@@ -523,7 +451,6 @@ test.describe("UI sounds (desktop only)", () => {
     ]) {
       await page.setViewportSize(viewport);
       await page.goto("/");
-      await expect(page.locator(".desktop-sound-toggle")).toBeHidden();
 
       await page.locator("main p").first().click();
       await page.keyboard.press("Tab");

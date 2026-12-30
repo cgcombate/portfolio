@@ -102,13 +102,8 @@
   before first paint.
 - The toggle is a button whose accessible name states the action: "Switch to light
   theme".
-- On desktop fixed layout (`>= 1024px` wide AND `>= 600px` tall), a `[sound on]` /
-  `[sound off]` toggle sits beside the theme toggle and persists to `localStorage`
-  (`portfolio-sound`, wrapped in try/catch). Default is on.
-
 ## UI sounds (desktop only)
-- Enabled only at `(min-width: 1024px) and (min-height: 600px)`; hidden and inactive on
-  mobile and short viewports.
+- Always on (no toggle, no saved setting), but only active at `(min-width: 1024px) and (min-height: 600px)`; inactive on mobile and short viewports.
 - Generated with the Web Audio API (no audio files or extra dependencies):
   - Hover / keyboard focus / `??` or `j`/`k` movement: soft ~40 ms triangle-wave tick
     (`1320 Hz` to `880 Hz`), low gain.
@@ -120,7 +115,6 @@
   at most once every 50 ms.
 - `AudioContext` is created/resumed only on the first click or key press; sounds before
   that are skipped silently. Sound playback never delays navigation.
-- The toggle click follows the same click-blip rule (turning sound off still plays the blip; turning sound on plays a blip after enabling).
 
 ## Contact
 - The contact section was removed from the home page; contact is mailto in the navbar and `[copy email]` in the footer.

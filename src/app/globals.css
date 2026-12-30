@@ -279,15 +279,11 @@ button {
   transform: translateY(0);
 }
 
-.desktop-sound-toggle,
 .desktop-about-portrait {
   display: none;
 }
 
 @media (min-width: 1024px) and (min-height: 600px) {
-  .desktop-sound-toggle {
-    display: inline-flex;
-  }
   .desktop-about-portrait {
     display: block;
     height: 100%;

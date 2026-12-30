@@ -1,8 +1,7 @@
-export const SOUND_STORAGE_KEY = "portfolio-sound";
 export const DESKTOP_SOUND_QUERY =
   "(min-width: 1024px) and (min-height: 600px)";
 
-const MASTER_GAIN = 1;
+const MASTER_GAIN = 0.25;
 const HOVER_MS = 40;
 const CLICK_MS = 80;
 const HOVER_THROTTLE_MS = 50;
@@ -16,47 +15,9 @@ const SOUND_ITEM_SELECTOR = [
   "tr.project-row",
 ].join(",");
 
-type Listener = () => void;
-
-const listeners = new Set<Listener>();
-let enabled = typeof window === "undefined" ? true : readEnabled();
 let audio: AudioContext | null = null;
 let master: GainNode | null = null;
 let lastHoverAt = -Infinity;
-
-function readEnabled(): boolean {
-  try {
-    return window.localStorage.getItem(SOUND_STORAGE_KEY) !== "off";
-  } catch {
-    return true;
-  }
-}
-
-function notify(): void {
-  for (const listener of listeners) listener();
-}
-
-export function isSoundEnabled(): boolean {
-  return enabled;
-}
-
-export function subscribeSound(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-export function setSoundEnabled(next: boolean): void {
-  if (enabled === next) return;
-  enabled = next;
-  try {
-    window.localStorage.setItem(SOUND_STORAGE_KEY, next ? "on" : "off");
-  } catch {
-    // Storage may be blocked; the toggle still applies for this session.
-  }
-  notify();
-}
 
 function ensureAudio(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -85,7 +46,7 @@ function ensureAudio(): AudioContext | null {
 
 /** Soft 40 ms menu tick; used for pointer entry and keyboard focus/movement. */
 function playHover(): void {
-  if (!enabled || !audio || !master || audio.state === "closed") return;
+  if (!audio || !master || audio.state === "closed") return;
   const now = performance.now();
   if (now - lastHoverAt < HOVER_THROTTLE_MS) return;
   lastHoverAt = now;
@@ -107,8 +68,8 @@ function playHover(): void {
 }
 
 /** Crisp 80 ms 8-bit square-wave button blip. */
-export function playUiClick(): void {
-  if (!enabled || !audio || !master || audio.state === "closed") return;
+function playUiClick(): void {
+  if (!audio || !master || audio.state === "closed") return;
 
   const ctx = audio;
   const t = ctx.currentTime;
@@ -147,7 +108,7 @@ export function attachUiSounds(): () => void {
 
   function onClick(event: MouseEvent) {
     ensureAudio();
-    if (!enabled || !resolveItem(event.target)) return;
+    if (!resolveItem(event.target)) return;
     playUiClick();
   }
 
@@ -168,14 +129,6 @@ export function attachUiSounds(): () => void {
     if (resolveItem(event.target)) playHover();
   }
 
-  function onStorage(event: StorageEvent) {
-    if (event.key !== null && event.key !== SOUND_STORAGE_KEY) return;
-    const next = readEnabled();
-    if (next === enabled) return;
-    enabled = next;
-    notify();
-  }
-
   window.addEventListener("keydown", onKeyDown, true);
   window.addEventListener("pointerdown", onPointerDown, {
     capture: true,
@@ -186,7 +139,6 @@ export function attachUiSounds(): () => void {
     capture: true,
     passive: true,
   });
-  window.addEventListener("storage", onStorage);
   window.addEventListener("blur", onPointerLeave);
   document.documentElement.addEventListener("pointerleave", onPointerLeave);
   document.addEventListener("focusin", onFocusIn, true);
@@ -196,7 +148,6 @@ export function attachUiSounds(): () => void {
     window.removeEventListener("pointerdown", onPointerDown, true);
     window.removeEventListener("click", onClick, true);
     window.removeEventListener("pointerover", onPointerOver, true);
-    window.removeEventListener("storage", onStorage);
     window.removeEventListener("blur", onPointerLeave);
     document.documentElement.removeEventListener("pointerleave", onPointerLeave);
     document.removeEventListener("focusin", onFocusIn, true);
