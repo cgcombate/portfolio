@@ -119,7 +119,9 @@ test.describe("home project row reveal", () => {
     await page.getByRole("link", { name: first.title }).click();
     await expect(page).toHaveURL(`/work/${first.slug}`);
 
-    await page.keyboard.press("Escape");
+    const close = page.getByRole("link", { name: "[close]", exact: true });
+    await expect(close).toBeVisible();
+    await close.click();
     await expect(page).toHaveURL("/");
     await expect(page.locator("table.project-table")).toHaveAttribute(
       "data-reveal",

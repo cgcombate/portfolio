@@ -39,8 +39,7 @@
   - `/`: **178.09 kB** (`182,369 B`)
   - `/about`: **179.74 kB** (`184,058 B`)
   - `/work/cyberguard-sme`: **178.17 kB** (`182,445 B`)
-- Playwright MCP gate: **NOT RUN for this commit** (Playwright MCP browser tools were unavailable in this session). Automated `@playwright/test` covers portrait pointer movement, context loss/restore, reduced motion, and home row reveal across Chromium, Firefox, and WebKit. Per `CLAUDE.md`, the milestone stays open until the MCP gate is run.
-- Previous commit's MCP gate passed at `1920x1080` and `1366x768` (charcoal & paper), zero console/network errors.
+- Playwright MCP gate: **PASS** at `1920x1080`, `1366x768`, `1024x768`, and `1280x500`, charcoal and paper, for `/`, `/work/cyberguard-sme`, and `/about` (24 screenshots in `docs/qa/portrait-reveal/gate/`), zero console/network errors, zero third-party or failed requests, no overflow. MCP also verified portrait interaction on `/about`, theme-token updates, initial-load no-reveal, client navigation row delays (0 / 80 / 160 ms, 270 ms max), and `Esc` returning home from a case study.
 
 ## Open / pending
 - **Mobile redesign pending**: `375x812` mobile check was skipped per owner override; existing small-screen styles and tests were preserved.

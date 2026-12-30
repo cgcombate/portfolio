@@ -24,7 +24,7 @@
 - `tests/e2e/project-reveal.spec.ts` (Chromium, Firefox, WebKit):
   - Initial `/` load has no `data-reveal`, no row animations, and full opacity.
   - Client navigation home from `/about` reveals rows with `project-row-reveal`, strictly increasing delays, opacity-only keyframes, and total duration under 300 ms.
-  - Returning home from a case study with `Esc` reveals rows.
+  - Returning home from a case study with `[close]` reveals rows (Playwright MCP also verified returning home with `Esc`).
   - Reduced motion applies `animation: none` with no row animations.
 
 ## First-load JS (gzipped, budget 180 kB / 184,320 B; bytes / 1024)
@@ -32,5 +32,24 @@
 - `/about`: **179.74 kB** (`184,058 B`)
 - `/work/cyberguard-sme`: **178.17 kB** (`182,445 B`)
 
-## Playwright MCP gate
-- [ ] Not run for this commit: Playwright MCP browser tools were unavailable in this session. Per `CLAUDE.md`, the milestone stays open until the MCP gate is run.
+## Playwright MCP gate (`npm start` on `http://127.0.0.1:3100`)
+- [x] `npm run build` and `npm run verify` exit 0
+- [x] Screenshots at `1920x1080`, `1366x768`, `1024x768`, and `1280x500`, charcoal and paper, for `/`, `/work/cyberguard-sme`, and `/about`:
+  - `docs/qa/portrait-reveal/gate/` (24 screenshots)
+  - `docs/qa/portrait-reveal/mcp-home-dark-1920.png`
+  - `docs/qa/portrait-reveal/mcp-home-light-1366.png`
+  - `docs/qa/portrait-reveal/mcp-work-dark-1366.png`
+  - `docs/qa/portrait-reveal/mcp-about-dark-1920.png`
+  - `docs/qa/portrait-reveal/mcp-about-portrait-move-1920.png`
+  - `docs/qa/portrait-reveal/mcp-about-dark-1366.png`
+  - `docs/qa/portrait-reveal/mcp-about-light-1366.png`
+- [x] No overflow at each width and theme: 24/24 route/viewport/theme combinations pass `document.documentElement.scrollWidth <= window.innerWidth`
+- [x] Desktop fixed layout (`>= 1024x600`): body `overflow: hidden`; `/work/cyberguard-sme` left pane is 60.0% / right pane 40.0%
+- [x] Zero console errors or warnings and zero failed requests
+- [x] No third-party requests (only `127.0.0.1:3100`)
+- [x] `/about` portrait renders in both themes (`canvas` visible, no `<img>` fallback)
+- [x] Pointer moved by Playwright over `/about`: portrait responds, then canvas remains visible after pointer moves away
+- [x] Theme toggle updates portrait tokens (`--bg` `#0d0e10` -> `#f5f1e8`, `--fg` `#e4e5e9` -> `#1d1b16`)
+- [x] Initial `/` load has no row reveal; client navigation back to `/` sets `data-reveal="true"` with row animations at 0 ms / 80 ms / 160 ms delays, 110 ms duration, 270 ms total
+- [x] Returning home from `/work/[slug]` with `Esc` restores `/` and reveals rows
+- [x] Mobile `375x812`: skipped per owner override (mobile redesign pending)
