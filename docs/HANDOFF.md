@@ -27,13 +27,20 @@
    - Removed the hairline under the navbar and in the project table (header and rows) on desktop (`>= 1024x600`) while keeping row hover and focus fills (`src/app/globals.css`, `docs/DESIGN_SYSTEM.md`).
    - Added lazy-loaded raw WebGL dot-particle 3D portrait (`src/components/portrait-loader.tsx`, `src/components/portrait-canvas.tsx`) in the right 40% of `/about` from `public/portrait/portrait.png` and `depth.png` (theme-colored dots, demand-driven rAF, static under `prefers-reduced-motion`, paused when hidden, `<img>` fallback if WebGL fails). Documented as an approved exception in `docs/DESIGN_SYSTEM.md`.
 
+5. **Portrait refinement & home row reveal (this commit)**:
+   - Re-enabled the `/about` portrait (`src/app/about/page.tsx`).
+   - Reworked `src/components/portrait-canvas.tsx`: per-dot random offsets and edge fade attributes; vertex-shader scatter limited to dots within a small pointer radius (ease-back tau 0.12 s, ~98.5% settled in 0.5 s); slight turn toward the pointer outside the radius; bottom-edge fade to `--bg`; demand-driven rAF that stops when idle and pauses when hidden; no scatter/turn under `prefers-reduced-motion: reduce`; theme colors read from `--fg`/`--bg` and re-read via `data-theme` observer and theme event; `webglcontextlost` calls `preventDefault()` with a 1.5 s fallback timer, and `webglcontextrestored` rebuilds shaders/buffers and redraws.
+   - Added `src/components/project-table.tsx` and wired it through `src/components/project-index.tsx`: after client-side navigation back to `/`, project rows fade in one after another (opacity only, 110 ms each, 160 ms total stagger = 270 ms worst case, under 300 ms). Initial `/` loads never reveal, and reduced motion disables the animation.
+   - Updated `tests/e2e/project-reveal.spec.ts`, `tests/e2e/portrait.spec.ts`, `docs/DESIGN_SYSTEM.md`, `docs/INTERACTION.md`, and `docs/qa/portrait-reveal.md`.
+
 ## Verification & first-load JS
-- `npm run verify`: **PASS** (`lint`, `typecheck`, `check:content`, `build`, `test:e2e` — **93 passed** across Chromium, Firefox, WebKit).
-- First-load JS (gzipped, budget `180 kB` / `184,320 B`):
-  - `/`: **177.33 kB** (`181,584 B`)
-  - `/about`: **179.33 kB** (`183,630 B`)
-  - `/work/cyberguard-sme`: **177.40 kB** (`181,662 B`)
-- Playwright MCP gate: **PASS** at `1920x1080` and `1366x768` (charcoal & paper), zero console/network errors.
+- `npm run verify`: **PASS** (`lint`, `typecheck`, `check:content`, `build`, `test:e2e` — **114 passed** across Chromium, Firefox, WebKit).
+- First-load JS (gzipped, budget `180 kB` / `184,320 B`; measured as bytes / 1024):
+  - `/`: **178.09 kB** (`182,369 B`)
+  - `/about`: **179.74 kB** (`184,058 B`)
+  - `/work/cyberguard-sme`: **178.17 kB** (`182,445 B`)
+- Playwright MCP gate: **NOT RUN for this commit** (Playwright MCP browser tools were unavailable in this session). Automated `@playwright/test` covers portrait pointer movement, context loss/restore, reduced motion, and home row reveal across Chromium, Firefox, and WebKit. Per `CLAUDE.md`, the milestone stays open until the MCP gate is run.
+- Previous commit's MCP gate passed at `1920x1080` and `1366x768` (charcoal & paper), zero console/network errors.
 
 ## Open / pending
 - **Mobile redesign pending**: `375x812` mobile check was skipped per owner override; existing small-screen styles and tests were preserved.

@@ -28,6 +28,10 @@
 - Modified click (new tab) keeps native behavior. Clicking the already-active row does
   not navigate again.
 - `data-active="true"` and `aria-current="page"` stay in sync on `/work/[slug]`.
+- After a client-side navigation back to `/` (from `/about`, `/work/[slug]`, or browser
+  history), project rows reveal one after another with opacity only: 110 ms linear each
+  with a 160 ms total stagger (270 ms worst case, under 300 ms). The reveal never runs on
+  initial page load and is skipped under `prefers-reduced-motion: reduce`.
 
 ## Case study split-pane (`/work/[slug]`)
 - Route-driven (`/work/[slug]`) with persistent `StatusBar` header, so URL, Back button,
@@ -60,6 +64,26 @@
 - Visiting `/about#skills` or `/about#principles` (including from the navbar) scrolls the inner container to that section and highlights it in Contents; manual scrolling updates the Contents highlight to match the section at the top.
 - Below 768 px the sidebar wraps above the content and the grid becomes one column.
 - Skills bars are in `ProficiencyBar` below.
+
+## Dot portrait (`/about`, desktop)
+- The right 40% pane lazy-loads a raw WebGL dot-particle portrait from
+  `public/portrait/portrait.png` and `depth.png` only at
+  `(min-width: 1024px) and (min-height: 600px)`.
+- Moving the pointer scatters only dots within a small radius of the pointer using
+  per-dot random offsets; they ease back into place over about 0.5 s as the pointer moves
+  away. Dots outside the radius stay still apart from a very slight turn toward the
+  pointer. Dots fade into the background along the bottom edge. Displacement is applied
+  in the vertex shader.
+- The portrait renders only while motion is settling and stops its animation loop when
+  idle; it pauses while the tab is hidden and resumes if motion is still pending.
+- Dot and background colors come from the `--fg` and `--bg` theme tokens and re-read when
+  the theme changes.
+- Under `prefers-reduced-motion: reduce`, pointer movement produces no scatter and no
+  turn.
+- On `webglcontextlost` the canvas calls `preventDefault()` and shows the `<img>` fallback
+  after a short delay; on `webglcontextrestored` it rebuilds the shaders/buffers and
+  redraws the portrait, clearing the fallback. If WebGL is unavailable it keeps the still
+  `<img>` fallback.
 
 ## Status bar and theme
 - Header (`StatusBar`) stays persistent across `/`, `/work/[slug]`, and `/about`, sticky

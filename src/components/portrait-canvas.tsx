@@ -6,6 +6,8 @@ interface ParticleData {
   positions: Float32Array;
   shades: Float32Array;
   weights: Float32Array;
+  randoms: Float32Array;
+  edges: Float32Array;
   count: number;
 }
 
@@ -13,10 +15,18 @@ const VERTEX_SHADER = `
   attribute vec3 aPosition;
   attribute float aShade;
   attribute float aWeight;
+  attribute vec2 aRandom;
+  attribute float aEdge;
   uniform vec2 uRotation;
+  uniform vec2 uPointer;
+  uniform float uPointerActive;
   uniform float uPointSize;
   uniform float uAspect;
   varying float vShade;
+  varying float vEdge;
+
+  const float SCATTER_RADIUS = 0.20;
+  const float SCATTER_AMOUNT = 0.11;
 
   void main() {
     float rxAngle = uRotation.x * aWeight;
@@ -34,9 +44,18 @@ const VERTEX_SHADER = `
     vec3 rx = vec3(ry.x, ry.y * cx - ry.z * sx, ry.y * sx + ry.z * cx) + pivot;
 
     float perspective = 1.0 / (2.15 - rx.z * 0.55);
-    gl_Position = vec4(rx.x * perspective / uAspect, rx.y * perspective, rx.z * 0.22, 1.0);
+    vec2 projected = vec2(rx.x * perspective / uAspect, rx.y * perspective);
+
+    // Displace only dots near the pointer, in aspect-corrected NDC.
+    vec2 screenPos = vec2(projected.x * uAspect, projected.y);
+    vec2 pointer = vec2(uPointer.x * uAspect, uPointer.y);
+    float falloff = 1.0 - smoothstep(0.0, SCATTER_RADIUS, distance(screenPos, pointer));
+    screenPos += aRandom * (SCATTER_AMOUNT * falloff * uPointerActive);
+
+    gl_Position = vec4(screenPos.x / uAspect, screenPos.y, rx.z * 0.22, 1.0);
     gl_PointSize = uPointSize * perspective * (0.45 + aShade * 0.75);
     vShade = aShade;
+    vEdge = aEdge;
   }
 `;
 
@@ -45,13 +64,16 @@ const FRAGMENT_SHADER = `
   uniform vec3 uColor;
   uniform vec3 uBg;
   varying float vShade;
+  varying float vEdge;
 
   void main() {
     vec2 c = gl_PointCoord - vec2(0.5);
     if (dot(c, c) > 0.25) discard;
     float contrast = pow(clamp(vShade, 0.0, 1.0), 0.85);
     vec3 col = mix(uBg, uColor, 0.16 + contrast * 0.84);
-    gl_FragColor = vec4(col, 0.95);
+    float fade = clamp(vEdge, 0.0, 1.0);
+    col = mix(col, uBg, fade);
+    gl_FragColor = vec4(col, 0.95 * (1.0 - fade));
   }
 `;
 
@@ -75,6 +97,19 @@ function parseHexColor(hex: string): [number, number, number] {
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
+}
+
+function approach(
+  current: number,
+  target: number,
+  factor: number,
+  epsilon: number,
+): [number, boolean] {
+  const diff = target - current;
+  if (Math.abs(diff) <= epsilon) return [target, false];
+  const next = current + diff * factor;
+  if (Math.abs(target - next) <= epsilon) return [target, false];
+  return [next, true];
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -109,6 +144,8 @@ function samplePortrait(
       positions: new Float32Array(0),
       shades: new Float32Array(0),
       weights: new Float32Array(0),
+      randoms: new Float32Array(0),
+      edges: new Float32Array(0),
       count: 0,
     };
   }
@@ -122,12 +159,15 @@ function samplePortrait(
   const posList: number[] = [];
   const shadeList: number[] = [];
   const weightList: number[] = [];
+  const randomList: number[] = [];
+  const edgeList: number[] = [];
   const scale = 1.45;
 
   for (let y = 0; y < targetH; y++) {
     const vNorm = y / Math.max(1, targetH - 1);
     // Keep lower body/torso anchored (0), smoothly transition across neck to head (1)
     const headWeight = smoothstep(0.58, 0.36, vNorm);
+    const edgeFade = smoothstep(0.78, 1.0, vNorm);
 
     for (let x = 0; x < targetW; x++) {
       const i = (y * targetW + x) * 4;
@@ -147,6 +187,8 @@ function samplePortrait(
       posList.push(nx, ny, nz);
       shadeList.push(luma);
       weightList.push(headWeight);
+      randomList.push(Math.random() * 2 - 1, Math.random() * 2 - 1);
+      edgeList.push(edgeFade);
     }
   }
 
@@ -154,6 +196,8 @@ function samplePortrait(
     positions: new Float32Array(posList),
     shades: new Float32Array(shadeList),
     weights: new Float32Array(weightList),
+    randoms: new Float32Array(randomList),
+    edges: new Float32Array(edgeList),
     count: shadeList.length,
   };
 }
@@ -184,6 +228,7 @@ export function PortraitCanvas() {
   useEffect(() => {
     let disposed = false;
     let rafId = 0;
+    let cleanupListeners: (() => void) | undefined;
 
     async function init() {
       let photo: HTMLImageElement;
@@ -214,11 +259,32 @@ export function PortraitCanvas() {
         return;
       }
 
+      let program: WebGLProgram | null = null;
       let uRotation: WebGLUniformLocation | null = null;
+      let uPointer: WebGLUniformLocation | null = null;
+      let uPointerActive: WebGLUniformLocation | null = null;
       let uPointSize: WebGLUniformLocation | null = null;
       let uAspect: WebGLUniformLocation | null = null;
       let uColor: WebGLUniformLocation | null = null;
       let uBg: WebGLUniformLocation | null = null;
+
+      function setupAttribute(
+        activeProgram: WebGLProgram,
+        name: string,
+        size: number,
+        values: Float32Array,
+      ): boolean {
+        if (!gl) return false;
+        const buffer = gl.createBuffer();
+        if (!buffer) return false;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, values, gl.STATIC_DRAW);
+        const location = gl.getAttribLocation(activeProgram, name);
+        if (location < 0) return false;
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
+        return true;
+      }
 
       function setupPipeline(): boolean {
         if (!gl) return false;
@@ -226,37 +292,32 @@ export function PortraitCanvas() {
         const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
         if (!vs || !fs) return false;
 
-        const program = gl.createProgram();
-        if (!program) return false;
-        gl.attachShader(program, vs);
-        gl.attachShader(program, fs);
-        gl.linkProgram(program);
-        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+        const nextProgram = gl.createProgram();
+        if (!nextProgram) return false;
+        gl.attachShader(nextProgram, vs);
+        gl.attachShader(nextProgram, fs);
+        gl.linkProgram(nextProgram);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+        if (!gl.getProgramParameter(nextProgram, gl.LINK_STATUS)) {
+          gl.deleteProgram(nextProgram);
+          return false;
+        }
 
+        program = nextProgram;
         gl.useProgram(program);
 
-        const posBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, data.positions, gl.STATIC_DRAW);
-        const aPosition = gl.getAttribLocation(program, "aPosition");
-        gl.enableVertexAttribArray(aPosition);
-        gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
-
-        const shadeBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, shadeBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, data.shades, gl.STATIC_DRAW);
-        const aShade = gl.getAttribLocation(program, "aShade");
-        gl.enableVertexAttribArray(aShade);
-        gl.vertexAttribPointer(aShade, 1, gl.FLOAT, false, 0, 0);
-
-        const weightBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, weightBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, data.weights, gl.STATIC_DRAW);
-        const aWeight = gl.getAttribLocation(program, "aWeight");
-        gl.enableVertexAttribArray(aWeight);
-        gl.vertexAttribPointer(aWeight, 1, gl.FLOAT, false, 0, 0);
+        const attributesOk =
+          setupAttribute(program, "aPosition", 3, data.positions) &&
+          setupAttribute(program, "aShade", 1, data.shades) &&
+          setupAttribute(program, "aWeight", 1, data.weights) &&
+          setupAttribute(program, "aRandom", 2, data.randoms) &&
+          setupAttribute(program, "aEdge", 1, data.edges);
+        if (!attributesOk) return false;
 
         uRotation = gl.getUniformLocation(program, "uRotation");
+        uPointer = gl.getUniformLocation(program, "uPointer");
+        uPointerActive = gl.getUniformLocation(program, "uPointerActive");
         uPointSize = gl.getUniformLocation(program, "uPointSize");
         uAspect = gl.getUniformLocation(program, "uAspect");
         uColor = gl.getUniformLocation(program, "uColor");
@@ -273,15 +334,24 @@ export function PortraitCanvas() {
         return;
       }
 
-      const reducedMotion = window.matchMedia(
+      const motionQuery = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
-      ).matches;
+      );
+      let reducedMotion = motionQuery.matches;
 
+      const SMOOTH_TAU = 0.12; // ~98.5% settled in 0.5s
+      const EPSILON = 0.0005;
+      const SLIGHT_TURN_Y = 0.06;
+      const SLIGHT_TURN_X = 0.04;
+
+      const pointerTarget = { x: 0, y: 0, active: 0 };
+      const pointerCurrent = { x: 0, y: 0, active: 0 };
       let targetRx = 0;
       let targetRy = 0;
       let currentRx = 0;
       let currentRy = 0;
       let animating = false;
+      let lastFrameTime = 0;
       let contextLost = false;
       let lostFallbackTimer = 0;
 
@@ -290,6 +360,7 @@ export function PortraitCanvas() {
         const styles = getComputedStyle(document.documentElement);
         const fg = parseHexColor(styles.getPropertyValue("--fg") || "#e4e5e9");
         const bg = parseHexColor(styles.getPropertyValue("--bg") || "#0d0e10");
+        gl.useProgram(program);
         gl.uniform3f(uColor, fg[0], fg[1], fg[2]);
         gl.uniform3f(uBg, bg[0], bg[1], bg[2]);
       }
@@ -317,59 +388,132 @@ export function PortraitCanvas() {
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.uniform2f(uRotation, currentRx, currentRy);
+        gl.uniform2f(uPointer, pointerCurrent.x, pointerCurrent.y);
+        gl.uniform1f(uPointerActive, pointerCurrent.active);
         gl.drawArrays(gl.POINTS, 0, data.count);
       }
 
-      function tick() {
+      function hasPendingMotion(): boolean {
+        return (
+          Math.abs(targetRx - currentRx) > EPSILON ||
+          Math.abs(targetRy - currentRy) > EPSILON ||
+          Math.abs(pointerTarget.x - pointerCurrent.x) > EPSILON ||
+          Math.abs(pointerTarget.y - pointerCurrent.y) > EPSILON ||
+          Math.abs(pointerTarget.active - pointerCurrent.active) > EPSILON
+        );
+      }
+
+      function step(now: number) {
         animating = false;
         if (disposed || document.hidden || contextLost) return;
-        const dx = targetRx - currentRx;
-        const dy = targetRy - currentRy;
-        if (Math.abs(dx) < 0.0005 && Math.abs(dy) < 0.0005) {
-          currentRx = targetRx;
-          currentRy = targetRy;
-          draw();
-          return;
-        }
-        currentRx += dx * 0.12;
-        currentRy += dy * 0.12;
+        const dt =
+          lastFrameTime === 0
+            ? 1 / 60
+            : Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        const factor = 1 - Math.exp(-dt / SMOOTH_TAU);
+
+        let moving = false;
+        let result: [number, boolean];
+
+        result = approach(currentRx, targetRx, factor, EPSILON);
+        currentRx = result[0];
+        moving = moving || result[1];
+
+        result = approach(currentRy, targetRy, factor, EPSILON);
+        currentRy = result[0];
+        moving = moving || result[1];
+
+        result = approach(pointerCurrent.x, pointerTarget.x, factor, EPSILON);
+        pointerCurrent.x = result[0];
+        moving = moving || result[1];
+
+        result = approach(pointerCurrent.y, pointerTarget.y, factor, EPSILON);
+        pointerCurrent.y = result[0];
+        moving = moving || result[1];
+
+        result = approach(pointerCurrent.active, pointerTarget.active, factor, EPSILON);
+        pointerCurrent.active = result[0];
+        moving = moving || result[1];
+
         draw();
-        if (!reducedMotion) {
+
+        if (moving) {
           animating = true;
-          rafId = window.requestAnimationFrame(tick);
+          rafId = window.requestAnimationFrame(step);
+        } else {
+          lastFrameTime = 0;
         }
       }
 
       function scheduleTick() {
-        if (reducedMotion || animating || disposed || document.hidden || contextLost) {
+        if (
+          disposed ||
+          document.hidden ||
+          contextLost ||
+          reducedMotion ||
+          animating
+        ) {
           return;
         }
         animating = true;
-        rafId = window.requestAnimationFrame(tick);
+        lastFrameTime = 0;
+        rafId = window.requestAnimationFrame(step);
       }
 
       function onPointerMove(event: PointerEvent) {
-        if (reducedMotion || !canvas) return;
+        if (reducedMotion || disposed || contextLost || !canvas) return;
         const rect = canvas.getBoundingClientRect();
-        const nx = ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
-        const ny = ((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
-        targetRy = Math.max(-1, Math.min(1, nx)) * 0.28;
-        targetRx = Math.max(-1, Math.min(1, ny)) * 0.18;
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = 1 - ((event.clientY - rect.top) / rect.height) * 2;
+        pointerTarget.x = nx;
+        pointerTarget.y = ny;
+        pointerTarget.active = 1;
+        targetRy = Math.max(-1, Math.min(1, nx)) * SLIGHT_TURN_Y;
+        targetRx = Math.max(-1, Math.min(1, ny)) * SLIGHT_TURN_X;
         scheduleTick();
       }
 
       function onPointerLeave() {
+        if (reducedMotion) return;
+        pointerTarget.active = 0;
         targetRx = 0;
         targetRy = 0;
         scheduleTick();
       }
 
+      function onMotionChange(event: MediaQueryListEvent) {
+        reducedMotion = event.matches;
+        if (!reducedMotion) return;
+        window.cancelAnimationFrame(rafId);
+        animating = false;
+        lastFrameTime = 0;
+        pointerTarget.x = 0;
+        pointerTarget.y = 0;
+        pointerTarget.active = 0;
+        pointerCurrent.x = 0;
+        pointerCurrent.y = 0;
+        pointerCurrent.active = 0;
+        targetRx = 0;
+        targetRy = 0;
+        currentRx = 0;
+        currentRy = 0;
+        draw();
+      }
+
       function onVisibilityChange() {
         if (document.hidden) {
           animating = false;
+          lastFrameTime = 0;
           window.cancelAnimationFrame(rafId);
-        } else if (!reducedMotion && !disposed) {
+          return;
+        }
+        if (disposed || contextLost) return;
+        if (!reducedMotion && hasPendingMotion()) {
           scheduleTick();
+        } else {
+          draw();
         }
       }
 
@@ -387,6 +531,7 @@ export function PortraitCanvas() {
         event.preventDefault();
         contextLost = true;
         animating = false;
+        lastFrameTime = 0;
         window.cancelAnimationFrame(rafId);
         lostFallbackTimer = window.setTimeout(() => {
           if (!disposed && contextLost) setStatus("fallback");
@@ -401,6 +546,7 @@ export function PortraitCanvas() {
           resize();
           setStatus("ready");
           draw();
+          if (!reducedMotion && hasPendingMotion()) scheduleTick();
         } else {
           setStatus("fallback");
         }
@@ -409,6 +555,15 @@ export function PortraitCanvas() {
       function onContextCreationError() {
         setStatus("fallback");
       }
+
+      const themeObserver = new MutationObserver(() => {
+        syncThemeColors();
+        draw();
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
 
       syncThemeColors();
       resize();
@@ -420,26 +575,32 @@ export function PortraitCanvas() {
       canvas.addEventListener("webglcontextcreationerror", onContextCreationError);
       window.addEventListener("resize", onResize);
       window.addEventListener("pointermove", onPointerMove);
-      window.addEventListener("pointerleave", onPointerLeave);
+      window.addEventListener("blur", onPointerLeave);
+      document.documentElement.addEventListener("pointerleave", onPointerLeave);
       window.addEventListener("portfolio-theme-change", onThemeChange);
       document.addEventListener("visibilitychange", onVisibilityChange);
+      motionQuery.addEventListener("change", onMotionChange);
 
       return () => {
         window.clearTimeout(lostFallbackTimer);
+        themeObserver.disconnect();
         canvas.removeEventListener("webglcontextlost", onContextLost);
         canvas.removeEventListener("webglcontextrestored", onContextRestored);
         canvas.removeEventListener("webglcontextcreationerror", onContextCreationError);
         window.removeEventListener("resize", onResize);
         window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerleave", onPointerLeave);
+        window.removeEventListener("blur", onPointerLeave);
+        document.documentElement.removeEventListener("pointerleave", onPointerLeave);
         window.removeEventListener("portfolio-theme-change", onThemeChange);
         document.removeEventListener("visibilitychange", onVisibilityChange);
+        motionQuery.removeEventListener("change", onMotionChange);
+        window.cancelAnimationFrame(rafId);
       };
     }
 
-    let cleanupListeners: (() => void) | undefined;
     init().then((fn) => {
       cleanupListeners = fn;
+      if (disposed) cleanupListeners?.();
     });
 
     return () => {
@@ -453,27 +614,22 @@ export function PortraitCanvas() {
     return null;
   }
 
-  if (status === "fallback") {
-    return (
-      <figure className="flex h-full w-full items-center justify-center p-6">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/portrait/portrait.png"
-          alt="Portrait of Cedric Gian C. Combate"
-          className="max-h-full max-w-full object-contain"
-        />
-      </figure>
-    );
-  }
-
   return (
     <figure className="relative flex h-full w-full items-center justify-center">
       <canvas
         ref={canvasRef}
         role="img"
         aria-label="Dot-particle 3D portrait of Cedric Gian C. Combate"
-        className="h-full w-full"
+        className={`h-full w-full ${status === "fallback" ? "invisible" : ""}`}
       />
+      {status === "fallback" ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src="/portrait/portrait.png"
+          alt="Portrait of Cedric Gian C. Combate"
+          className="absolute inset-0 m-auto max-h-full max-w-full object-contain p-6"
+        />
+      ) : null}
     </figure>
   );
 }

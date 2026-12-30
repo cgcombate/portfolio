@@ -152,6 +152,20 @@ button {
   }
 }
 
+@keyframes project-row-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.project-table[data-reveal="true"] tbody tr.project-row {
+  animation: project-row-reveal 110ms linear both;
+  animation-delay: calc(var(--row-index, 0) * var(--row-stagger, 0ms));
+}
+
 .project-table {
   isolation: isolate;
 }
@@ -394,6 +408,9 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .project-table[data-reveal="true"] tbody tr.project-row {
+    animation: none;
+  }
   .project-link::before,
   .interactive-fill::before,
   .slot-primary,

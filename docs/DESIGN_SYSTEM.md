@@ -110,9 +110,10 @@ All hover motion runs only in response to the visitor and animates only `transfo
 | Nav/footer/handle/`[close]` hover or focus-visible | `.slot-link`: text slot-rolls upward 100%, clone enters from below, 280 ms `cubic-bezier(0.22, 1, 0.36, 1)`; clone uses `--accent` |
 | Project row hover, focus-within, or active | `.project-link::before`: `--fill` wipes upward via `scaleY(0 -> 1)`, 280 ms same easing; row text uses `--fill-fg`; focus also gets the 2 px `--accent` outline |
 | `[light]`/`[dark]`, Contents links, `live`/`repo`, `[back to index]` | `.interactive-fill::before`: `--fill` wipes left-to-right via `scaleX(0 -> 1)`, 320 ms same easing; text uses `--fill-fg` |
+| Returning to `/` via client navigation | Project rows reveal one after another with opacity only: 110 ms linear each, 160 ms total stagger (`270 ms` maximum, under 300 ms). Never on initial page load; skipped under reduced motion. |
 | Theme change | instant |
 
-- No entrance animations on page load or scroll.
+- No entrance animations on page load or scroll, except the approved home row reveal after client navigation back to `/` described above.
 - Reduced motion (`prefers-reduced-motion: reduce`): no transitions or transforms, no
   slot clone, cursor does not blink, no smooth scrolling. Hover/active fills still appear
   instantly so state stays visible.
@@ -121,8 +122,9 @@ All hover motion runs only in response to the visitor and animates only `transfo
 Any of these fails review:
 - Green-on-black, CRT scanlines, glow, typewriter intros, fake boot logs or shell prompts to type into
 - Hero banners, decorative illustrations, avatar blobs, particle or grid backgrounds
-  - **Approved exception**: On desktop `/about` (`>= 1024px` wide AND `>= 600px` tall), the right 40% pane renders a lazy-loaded raw WebGL dot-particle 3D portrait from `public/portrait/portrait.png` and `depth.png` using `--fg`/`--bg` theme colors (static under `prefers-reduced-motion: reduce`, paused when hidden, still `<img>` fallback if WebGL fails).
+  - **Approved exception**: On desktop `/about` (`>= 1024px` wide AND `>= 600px` tall), the right 40% pane renders a lazy-loaded raw WebGL dot-particle 3D portrait from `public/portrait/portrait.png` and `depth.png`, colored from the `--fg`/`--bg` theme tokens and updated when the theme changes. Only dots within a small pointer radius scatter with random offsets and ease back in about 0.5 s; outside that radius the portrait only turns very slightly toward the pointer. Dots fade into the background along the bottom edge, and displacement runs in the vertex shader. Rendering stops when nothing is moving and pauses when hidden. Static under `prefers-reduced-motion: reduce` (no scatter or turn). Handles `webglcontextlost` with `preventDefault()` and rebuilds buffers on `webglcontextrestored`; still shows an `<img>` fallback if WebGL fails.
 - Gradients, glassmorphism, soft shadows, pill badges, rounded card grids, UI kits
 - Emoji as icons, arrows appended to links, "A · B · C" meta strings
 - Scroll-triggered fade-ins, staggered entrances, parallax, custom cursors, scroll hijacking
+  - **Approved exception**: Returning to `/` through client-side navigation fades project rows in sequentially (opacity only, under 300 ms total; never on initial load; skipped under `prefers-reduced-motion: reduce`).
 - Buzzwords, invented metrics, testimonials, "years of experience" counters

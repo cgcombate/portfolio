@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Project } from "@/data/schema";
 import { ActiveProjectSync } from "./active-project-sync";
 import { ProjectKeys } from "./project-keys";
+import { ProjectTable } from "./project-table";
 
 interface ProjectIndexProps {
   projects: Project[];
@@ -27,10 +29,7 @@ export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
         role="region"
         aria-label="Project list"
       >
-        <table
-          aria-describedby="work-keyboard-hint"
-          className="project-table w-full table-fixed border-collapse text-left"
-        >
+        <ProjectTable rowCount={projects.length}>
           <thead className="desktop-thead sr-only sm:not-sr-only">
             <tr className="border-b border-rule text-[0.75rem] font-normal uppercase text-muted">
               <th scope="col" className="w-[14%] bg-bg py-2 pr-3 font-normal">
@@ -56,6 +55,7 @@ export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
                   key={project.slug}
                   data-slug={project.slug}
                   data-active={isActive ? "true" : undefined}
+                  style={{ "--row-index": index } as CSSProperties}
                   className="project-row relative grid grid-cols-[1fr_auto] border-b border-rule text-[0.8125rem] leading-[1.4] sm:table-row"
                 >
                   <td className="hidden py-2 pr-3 text-muted sm:table-cell">
@@ -80,7 +80,7 @@ export function ProjectIndex({ projects, activeSlug }: ProjectIndexProps) {
               );
             })}
           </tbody>
-        </table>
+        </ProjectTable>
       </div>
       <p
         id="work-keyboard-hint"
