@@ -1,7 +1,7 @@
 export const DESKTOP_SOUND_QUERY =
   "(min-width: 1024px) and (min-height: 600px)";
 
-const MASTER_GAIN = 0.25;
+const MASTER_GAIN = 1;
 const HOVER_MS = 40;
 const CLICK_MS = 80;
 const HOVER_THROTTLE_MS = 50;
