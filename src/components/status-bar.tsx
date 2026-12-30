@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import { SoundToggle } from "./sound-toggle";
 import { ThemeToggle } from "./theme-toggle";
 
 interface StatusBarProps {
@@ -62,8 +63,9 @@ export function StatusBar({ handle, email }: StatusBarProps) {
                 </span>
               </span>
             </a>
-            <div className="ml-1">
+            <div className="ml-1 flex items-center gap-3">
               <ThemeToggle />
+              <SoundToggle />
             </div>
           </nav>
         </div>

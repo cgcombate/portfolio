@@ -71,8 +71,8 @@ test.describe("intro and project table", () => {
       .poll(tabIndexes)
       .toEqual([0, ...Array.from({ length: count - 1 }, () => -1)]);
 
-    // One tab stop: the first project link follows the theme toggle.
-    await page.getByRole("button", { name: /Switch to .* theme/ }).focus();
+    // One tab stop: the first project link follows the sound toggle.
+    await page.getByRole("button", { name: "[sound on]", exact: true }).focus();
     await page.keyboard.press("Tab");
     await expect(
       page.getByRole("region", { name: "Project list" }),

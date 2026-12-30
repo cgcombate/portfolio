@@ -33,7 +33,8 @@ Mark items not built yet as "n/a (task N)". Never mark them passed.
 
 ## Also automated
 Split-pane links, Back/Forward, refresh, unknown slug, theme persistence with no flash
-and with blocked storage, content without JavaScript, clipboard denied.
+and with blocked storage, content without JavaScript, clipboard denied, desktop-only UI
+sounds (hover tick, click blip, 50 ms throttle, gesture unlock, sound toggle persistence).
 
 ## Evidence
 Save `docs/qa/task-N.md` (commit, each result, failures) with screenshots in `docs/qa/task-N/`.
